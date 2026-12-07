@@ -95,13 +95,13 @@
       <div class="flex items-center gap-2 flex-wrap">
         <button id="downloadLocalHtmlBtn" type="button"
           class="px-3 py-2 rounded-xl text-xs font-semibold border border-[#2F5D50]/35 bg-[#2F5D50]/10 text-[#2F5D50] dark:text-emerald-300 hover:bg-[#2F5D50]/20 transition flex items-center gap-1.5 shadow-xs"
-          title="Descarga este archivo HTML a tu ordenador para abrirlo en local sin restricciones del visor">
+          title="Descarga este archivo HTML a tu ordenador">
           <span>⬇ Abrir en Local (.html)</span>
         </button>
 
         <button id="toggleMarkerBtn" type="button"
           class="px-3 py-2 rounded-xl text-xs font-semibold border border-zinc-900/15 dark:border-zinc-100/15 bg-white/80 dark:bg-zinc-900/80 hover:bg-white dark:hover:bg-zinc-800 transition flex items-center gap-1.5 shadow-xs"
-          title="Muestra u oculta las marcas visuales de corte/inserción para edición posterior">
+          title="Muestra u oculta las marcas visuales en el mapa">
           <span class="w-2 h-2 rounded-full bg-[#D9822B]"></span>
           <span>Marcas Edición: <strong id="markerStatusText">ON</strong></span>
         </button>
@@ -198,7 +198,7 @@
               </span>
             </div>
             <h2 id="hudStopTitle" class="font-serif text-base sm:text-lg font-bold leading-snug mt-0.5 truncate">
-              Calle de la Iglesia · Intersección Carretera de Teruel
+              Carretera de Caudé · Inicio Calle de la Iglesia
             </h2>
           </div>
 
@@ -219,15 +219,15 @@
 
         <!-- Responsive Interactive Canvas Container -->
         <div id="canvasContainer" class="w-full aspect-[4/3] sm:aspect-[16/11] relative select-none">
-          <canvas id="routeCanvas" class="block w-full h-full"></canvas>
+          <canvas id="routeCanvas" class="block w-full h-full cursor-pointer"></canvas>
         </div>
 
-        <!-- Bottom Active Stop Slot Bar -->
+        <!-- Bottom Active Stop Preview Bar (read-only) -->
         <div class="border-t border-zinc-900/10 dark:border-zinc-100/10 bg-[#F7F4EE]/95 dark:bg-zinc-900/95 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             <!-- Single-photo thumbnail box -->
             <div id="activeStopThumbBox" class="w-12 h-12 rounded-2xl border border-dashed border-zinc-400 dark:border-zinc-600 bg-white/70 dark:bg-zinc-800/70 flex items-center justify-center overflow-hidden shrink-0">
-              <img id="activeStopThumbImg" src="" alt="Vista previa parada" class="hidden w-full h-full object-cover" />
+              <img id="activeStopThumbImg" src="" alt="Vista previa parada" class="hidden w-full h-full object-cover cursor-pointer" />
               <span id="activeStopThumbPlaceholder" class="font-mono text-[10px] text-zinc-500 text-center leading-tight px-1">0.jpg</span>
             </div>
 
@@ -236,47 +236,29 @@
 
             <div class="min-w-0">
               <p class="text-xs font-semibold text-zinc-800 dark:text-zinc-100 truncate">
-                Imagen para edición · <span id="slotStopLabel" class="text-[#C84B31] dark:text-amber-400">Parada #<span id="slotStopNum">00</span></span>
+                Fotografía de la parada · <span id="slotStopLabel" class="text-[#C84B31] dark:text-amber-400">Parada #<span id="slotStopNum">00</span></span>
               </p>
               <p id="slotStopCaption" class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                Pendiente archivo 0.jpg (ranura lista para subir foto)
+                Buscando archivo 0.jpg…
               </p>
             </div>
           </div>
 
-          <!-- Single-upload action -->
+          <!-- Single preview action -->
           <div id="singleSlotActions" class="flex items-center gap-2 shrink-0">
             <button id="openLargePreviewBtn" type="button"
-              class="hidden px-2.5 py-2 rounded-xl bg-[#2F5D50] hover:bg-[#24493E] text-white text-xs font-semibold transition shadow-xs"
+              class="hidden px-3 py-2 rounded-xl bg-[#2F5D50] hover:bg-[#24493E] text-white text-xs font-semibold transition shadow-xs"
               title="Abrir esta imagen en grande">
               Ver en grande
             </button>
-            <div class="relative inline-flex items-center px-3 py-2 rounded-xl bg-[#C84B31] hover:bg-[#AD3E26] text-white text-xs font-semibold transition shadow-xs overflow-hidden cursor-pointer">
-              <span>+ Insertar Foto aquí</span>
-              <input id="currentStopFileInput" type="file" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" title="Seleccionar foto para esta parada" />
-            </div>
-            <button id="clearCurrentStopImgBtn" type="button"
-              class="hidden px-2.5 py-2 rounded-xl border border-zinc-900/15 dark:border-zinc-100/15 text-xs font-medium hover:bg-zinc-200/70 dark:hover:bg-zinc-800 transition"
-              title="Quitar imagen de esta parada">
-              Quitar
-            </button>
           </div>
 
-          <!-- Multi-upload action for Stops with 2 or 3 photos -->
+          <!-- Multi preview action for Stops with 2 or 3 photos -->
           <div id="multiSlotActions" class="hidden items-center gap-2 shrink-0">
             <button id="openMultiLargePreviewBtn" type="button"
-              class="hidden px-2.5 py-2 rounded-xl bg-[#2F5D50] hover:bg-[#24493E] text-white text-xs font-semibold transition shadow-xs"
+              class="hidden px-3 py-2 rounded-xl bg-[#2F5D50] hover:bg-[#24493E] text-white text-xs font-semibold transition shadow-xs"
               title="Ver presentación en grande">
-              Ver grande
-            </button>
-            <div class="relative inline-flex items-center px-3 py-2 rounded-xl bg-[#C84B31] hover:bg-[#AD3E26] text-white text-xs font-semibold transition shadow-xs overflow-hidden cursor-pointer">
-              <span id="multiUploadLabel">+ Subir Fotos (6s c/u)</span>
-              <input id="currentStopMultiFileInput" type="file" accept="image/*" multiple class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" title="Seleccionar varias fotos" />
-            </div>
-            <button id="clearAllMultiImgsBtn" type="button"
-              class="hidden px-2.5 py-2 rounded-xl border border-zinc-900/15 dark:border-zinc-100/15 text-xs font-medium hover:bg-zinc-200/70 dark:hover:bg-zinc-800 transition"
-              title="Quitar las imágenes de esta parada">
-              Quitar todas
+              Ver en grande
             </button>
           </div>
         </div>
@@ -359,33 +341,21 @@
       </div>
     </section>
 
-    <!-- Right Column (5 cols): All 28 Stops Checklist & Custom Image Slots -->
+    <!-- Right Column (5 cols): All 28 Stops Checklist -->
     <aside class="lg:col-span-5 flex flex-col gap-3">
       <div class="rounded-3xl border border-zinc-900/15 dark:border-zinc-100/15 bg-white/85 dark:bg-zinc-900/85 backdrop-blur-sm p-4 shadow-sm flex flex-col">
         <div class="flex items-center justify-between gap-2 pb-3 border-b border-zinc-900/10 dark:border-zinc-100/10">
           <div>
             <h3 class="font-serif text-lg font-bold">Itinerario de 28 Paradas</h3>
             <p class="text-xs text-zinc-500 dark:text-zinc-400">
-              Carga tus archivos (1.jpg–10.jpg y resto) y se asociarán automáticamente por nombre.
+              Fotografías cargadas automáticamente desde el repositorio. Pulsa cualquier parada para verla.
             </p>
           </div>
-          <div class="text-right">
+          <div class="text-right shrink-0">
             <span id="uploadedCountBadge" class="inline-block font-mono text-xs font-semibold px-2.5 py-1 rounded-full bg-zinc-900/5 dark:bg-white/10">
-              0 / 33 fotos
+              Cargando…
             </span>
           </div>
-        </div>
-
-        <!-- Bulk Auto-Match Uploader Bar -->
-        <div id="bulkDropZone" class="mt-2.5 p-2.5 rounded-2xl bg-[#2F5D50]/10 dark:bg-[#2F5D50]/20 border border-dashed border-[#2F5D50]/45 flex flex-wrap items-center justify-between gap-2 transition">
-          <div class="text-[11px] leading-snug text-zinc-700 dark:text-zinc-200">
-            <strong>Carga local rápida:</strong> pulsa el botón, arrastra tus fotos (<code class="font-mono">1.jpg</code>…<code class="font-mono">30.jpg</code>) o pega (<code class="font-mono">Ctrl+V</code>) aquí.
-          </div>
-          <label id="bulkAutoMatchBtn" for="bulkAutoMatchInput"
-            class="relative inline-flex items-center cursor-pointer px-3 py-1.5 rounded-xl bg-[#2F5D50] hover:bg-[#24493E] text-white text-xs font-semibold transition shadow-xs shrink-0 overflow-hidden">
-            <span>+ Seleccionar lote de fotos</span>
-            <input id="bulkAutoMatchInput" type="file" accept="image/*" multiple class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" title="Seleccionar lote de fotos" />
-          </label>
         </div>
 
         <div class="flex items-center justify-between gap-2 py-2.5 text-xs">
@@ -438,19 +408,14 @@
      * RUTA DE LOS ARBOLICOS CAUDÉ (TERUEL, ARAGÓN, ESPAÑA)
      * - Callejero fiel a Google Maps de Caudé (44396, Teruel) con las 28 paradas exactas.
      * - Personaje "mañico" con cachirulo tradicional aragonés, chaleco y faja roja.
-     * - Paradas 0..27 asociadas a los archivos 0.jpg .. 30.jpg (incluyendo 13a.jpg y 26b.jpg).
+     * - Carga automática en paralelo desde el repositorio (0.jpg .. 30.jpg, 13a.jpg, 26b.jpg).
      * - Paradas múltiples (2 y 3 fotos) con presentación automática de 6 segundos por imagen.
-     * - Vuelta atrás por C/ Mayor (nº 50 -> nº 46 -> C/ la Paz -> nº 24 -> C/ el Mesón 11)
-     *   y vuelta en C/ Nueva (nº 9 -> nº 1 -> C/ los Parrales -> Plaza Abadías nº 8).
-     * - Música navideña instrumental (villancicos tradicionales generados con Web Audio API).
      */
     (function () {
       'use strict';
 
-      // 28 paradas ubicadas sobre las calles reales de Caudé (Teruel, Aragón)
-      // Orientación fiel a Google Maps de Caudé: C/ Mayor sube de Plaza San Antonio (nº 8) hacia el NO (nº 50)
       const ROUTE_STOPS = [
-        { id: 0,  code: 'P00', name: 'Carretera de Caudé · Inicio Calle de la Iglesia', zone: 'Ctra. de Caudé · Pendiente 0.jpg', expectedFiles: ['0.jpg'], x: 0.24, y: 0.90, note: 'Parada 0 en Carretera de Caudé a la altura del inicio de C/ de la Iglesia (imagen 0.jpg aún pendiente).' },
+        { id: 0,  code: 'P00', name: 'Carretera de Caudé · Inicio Calle de la Iglesia', zone: 'Ctra. de Caudé · 0.jpg', expectedFiles: ['0.jpg'], x: 0.24, y: 0.90, note: 'Parada 0 en Carretera de Caudé a la altura del inicio de C/ de la Iglesia.' },
         { id: 1,  code: 'P01', name: 'Plaza Abadías nº 8 (Inicio)', zone: 'Plaza Abadías · Presentación 3 fotos (6s c/u)', expectedFiles: ['1.jpg', '2.jpg', '3.jpg'], maxPhotos: 3, x: 0.34, y: 0.56, note: 'Parada con 3 imágenes: 1.jpg, 2.jpg y 3.jpg (presentación 6s cada una).' },
         { id: 2,  code: 'P02', name: 'Calle el Horno nº 3', zone: 'C/ el Horno · Presentación 3 fotos (6s c/u)', expectedFiles: ['4.jpg', '5.jpg', '6.jpg'], maxPhotos: 3, x: 0.44, y: 0.43, note: 'Parada con 3 imágenes: 4.jpg, 5.jpg y 6.jpg (presentación 6s cada una).' },
         { id: 3,  code: 'P03', name: 'Calle Mayor nº 8', zone: 'C/ Mayor · Enfrente de C/ el Horno nº 3', expectedFiles: ['7.jpg'], x: 0.48, y: 0.40, note: 'Justo enfrente de C/ el Horno nº 3, inicio de Calle Mayor nº 8 (imagen 7.jpg).' },
@@ -460,7 +425,7 @@
         { id: 7,  code: 'P07', name: 'Calle Mayor nº 24', zone: 'C/ Mayor · Cruce Travesía Cantón', expectedFiles: ['11.jpg'], x: 0.28, y: 0.23, note: 'Calle Mayor nº 24, cruce con Travesía Cantón (imagen 11.jpg).' },
         { id: 8,  code: 'P08', name: 'Calle Mayor nº 28', zone: 'C/ Mayor', expectedFiles: ['12.jpg'], x: 0.23, y: 0.19, note: 'Calle Mayor nº 28 (imagen 12.jpg).' },
         { id: 9,  code: 'P09', name: 'Calle Mayor nº 46', zone: 'C/ Mayor · Sector Noroeste', expectedFiles: ['13.jpg'], x: 0.17, y: 0.15, note: 'Calle Mayor nº 46 (imagen 13.jpg).' },
-        { id: 10, code: 'P10', name: 'Calle Mayor nº 50', zone: 'C/ Mayor · Extremo Noroeste', expectedFiles: ['13a.jpg'], x: 0.13, y: 0.12, note: 'Calle Mayor nº 50 (imagen 13a.jpg pendiente); vuelve por C/ Mayor y gira hacia Tr.ª Cantón / C/ la Paz.' },
+        { id: 10, code: 'P10', name: 'Calle Mayor nº 50', zone: 'C/ Mayor · Extremo Noroeste', expectedFiles: ['13a.jpg'], x: 0.13, y: 0.12, note: 'Calle Mayor nº 50 (imagen 13a.jpg); vuelve por C/ Mayor y gira hacia Tr.ª Cantón / C/ la Paz.' },
         { id: 11, code: 'P11', name: 'Calle la Paz nº 4', zone: 'C/ la Paz · Entre Tr.ª Cantón y C/ Eras Cantón', expectedFiles: ['14.jpg'], x: 0.31, y: 0.08, note: 'Vuelta desde C/ Mayor nº 50 por Tr.ª Cantón (paso) hasta C/ la Paz nº 4 (14.jpg).' },
         { id: 12, code: 'P12', name: 'Calle el Mesón nº 11', zone: 'C/ el Mesón · Desde C/ Mayor nº 9', expectedFiles: ['15.jpg'], x: 0.49, y: 0.27, note: 'Sigue por C/ Eras Cantón (paso) hasta C/ Mayor, baja sin parada al nº 9 y entra a C/ el Mesón nº 11 (15.jpg).' },
         { id: 13, code: 'P13', name: 'Calle el Terrero nº 12', zone: 'C/ el Terrero · Conexión desde C/ el Mesón', expectedFiles: ['16.jpg'], x: 0.61, y: 0.25, note: 'Continúa desde C/ el Mesón hacia Calle el Terrero nº 12 (imagen 16.jpg).' },
@@ -472,7 +437,7 @@
         { id: 19, code: 'P19', name: 'Calle la Cuesta nº 20', zone: 'C/ la Cuesta · Tramo Central', expectedFiles: ['22.jpg'], x: 0.71, y: 0.60, note: 'Descenso por Calle la Cuesta nº 20 (imagen 22.jpg).' },
         { id: 20, code: 'P20', name: 'Calle la Cuesta nº 15', zone: 'C/ la Cuesta · Hacia Pza. San Antonio', expectedFiles: ['23.jpg'], x: 0.62, y: 0.54, note: 'Calle la Cuesta nº 15 (imagen 23.jpg).' },
         { id: 21, code: 'P21', name: 'Travesía la Cuesta nº 6', zone: 'Tr.ª la Cuesta · Presentación 2 fotos (6s c/u)', expectedFiles: ['24.jpg', '25.jpg'], maxPhotos: 2, x: 0.60, y: 0.66, note: 'Travesía la Cuesta nº 6 con 2 imágenes: 24.jpg y 25.jpg (6s cada una).' },
-        { id: 22, code: 'P22', name: 'Cuesta San Antonio nº 3', zone: 'Cta. San Antonio · Giro rápido', expectedFiles: ['26b.jpg'], x: 0.56, y: 0.58, note: 'Giro un momento a Cuesta San Antonio nº 3 (imagen 26b.jpg pendiente).' },
+        { id: 22, code: 'P22', name: 'Cuesta San Antonio nº 3', zone: 'Cta. San Antonio · Giro rápido', expectedFiles: ['26b.jpg'], x: 0.56, y: 0.58, note: 'Giro un momento a Cuesta San Antonio nº 3 (imagen 26b.jpg).' },
         { id: 23, code: 'P23', name: 'Cuesta San Antonio nº 7', zone: 'Cta. San Antonio · Tramo Alto', expectedFiles: ['26.jpg'], x: 0.54, y: 0.70, note: 'Subida por Cuesta San Antonio hasta el nº 7 (imagen 26.jpg).' },
         { id: 24, code: 'P24', name: 'Calle Nueva nº 9', zone: 'C/ Nueva · Tramo Sur', expectedFiles: ['27.jpg'], x: 0.49, y: 0.88, note: 'Calle Nueva nº 9 (imagen 27.jpg).' },
         { id: 25, code: 'P25', name: 'Calle Nueva nº 1', zone: 'C/ Nueva · Vuelta hacia Fuente Verde', expectedFiles: ['28.jpg'], x: 0.41, y: 0.75, note: 'Vuelta en la misma Calle Nueva hacia el nº 1 (imagen 28.jpg).' },
@@ -480,12 +445,9 @@
         { id: 27, code: 'P27', name: 'Plaza Abadías nº 8 (Final de Ruta)', zone: 'Plaza Abadías · Cierre de Ruta', expectedFiles: ['30.jpg'], x: 0.34, y: 0.56, note: 'Regreso final a Plaza Abadías nº 8 (imagen 30.jpg).' }
       ];
 
-      // Trayectorias calle por calle para cada tramo i -> i+1 (incluyendo idas y vueltas)
       const SEGMENT_STREET_PATHS = {
-        // Inicia en Carretera de Caudé (altura inicio C/ de la Iglesia) y sube por la propia Carretera de Caudé dejando Fuente Verde a la derecha
         0:  [{ x: 0.24, y: 0.90 }, { x: 0.31, y: 0.78 }, { x: 0.39, y: 0.66 }, { x: 0.34, y: 0.56 }],
         1:  [{ x: 0.34, y: 0.56 }, { x: 0.39, y: 0.49 }, { x: 0.44, y: 0.43 }],
-        // De C/ el Horno nº 3 cruza justo enfrente a C/ Mayor nº 8 y sube hacia el NO (nº 9 -> nº 50)
         2:  [{ x: 0.44, y: 0.43 }, { x: 0.48, y: 0.40 }],
         3:  [{ x: 0.48, y: 0.40 }, { x: 0.43, y: 0.35 }],
         4:  [{ x: 0.43, y: 0.35 }, { x: 0.38, y: 0.31 }],
@@ -494,7 +456,6 @@
         7:  [{ x: 0.28, y: 0.23 }, { x: 0.23, y: 0.19 }],
         8:  [{ x: 0.23, y: 0.19 }, { x: 0.17, y: 0.15 }],
         9:  [{ x: 0.17, y: 0.15 }, { x: 0.13, y: 0.12 }],
-        // C/ Mayor nº 50 -> vuelve hasta nº 12 -> Travesía Cantón / Tr.ª Mayor (sin parada) -> C/ la Paz nº 4
         10: [
           { x: 0.13, y: 0.12, label: 'C/ Mayor nº 50' },
           { x: 0.23, y: 0.19, label: 'Vuelta C/ Mayor nº 28' },
@@ -502,7 +463,6 @@
           { x: 0.37, y: 0.14, label: 'Travesía Cantón (paso)' },
           { x: 0.31, y: 0.08, label: 'C/ la Paz nº 4' }
         ],
-        // C/ la Paz nº 4 -> C/ Eras Cantón (sin parada) -> C/ Mayor nº 24 -> vuelve sin parada hasta nº 9 -> C/ el Mesón nº 11
         11: [
           { x: 0.31, y: 0.08, label: 'C/ la Paz nº 4' },
           { x: 0.27, y: 0.12, label: 'C/ Eras Cantón (paso)' },
@@ -513,7 +473,6 @@
           { x: 0.43, y: 0.35, label: 'C/ Mayor nº 9 (Desvío)' },
           { x: 0.49, y: 0.27, label: 'C/ el Mesón nº 11' }
         ],
-        // De C/ el Mesón nº 11 conecta directamente por la calle transversal norte hasta C/ el Terrero nº 12
         12: [
           { x: 0.49, y: 0.27, label: 'C/ el Mesón nº 11' },
           { x: 0.54, y: 0.21, label: 'Enlace C/ el Mesón - Terrero' },
@@ -546,55 +505,32 @@
       const DETOUR_11_TO_12_DURATION = 4.6;
       const SLIDESHOW_SECONDS_PER_PHOTO = 6.0;
 
-      // Red viaria real de Caudé (Teruel) según Google Maps
       const TOWN_ROADS = [
-        // Ctra. de Caudé / Carretera de Teruel (entra desde el SO, cruza el inicio de C/ de la Iglesia y sube hacia Fuente Verde / Plaza Abadías)
         { pts: [{ x: 0.05, y: 0.96 }, { x: 0.24, y: 0.90 }, { x: 0.31, y: 0.78 }, { x: 0.39, y: 0.66 }], width: 11, main: true },
-        // C. Mayor (desde Plaza San Antonio nº 8 hacia el NO pasando por nº 9, 12, 18, 24, 28, 46, 50)
         { pts: [{ x: 0.01, y: 0.03 }, { x: 0.13, y: 0.12 }, { x: 0.23, y: 0.19 }, { x: 0.28, y: 0.23 }, { x: 0.38, y: 0.31 }, { x: 0.43, y: 0.35 }, { x: 0.48, y: 0.40 }, { x: 0.56, y: 0.47 }, { x: 0.62, y: 0.50 }], width: 11, main: true },
-        // C. la Iglesia (nace hacia el este/sureste desde Carretera de Caudé y sube también por el flanco hacia C. Nueva)
         { pts: [{ x: 0.24, y: 0.90 }, { x: 0.34, y: 0.87 }, { x: 0.41, y: 0.75 }, { x: 0.39, y: 0.66 }], width: 8.5, main: true },
-        // Plaza Abadías y C. tras Iglesia
         { pts: [{ x: 0.39, y: 0.66 }, { x: 0.34, y: 0.56 }, { x: 0.27, y: 0.52 }, { x: 0.25, y: 0.35 }, { x: 0.21, y: 0.28 }, { x: 0.23, y: 0.19 }], width: 8, main: false },
-        // C. el Horno (conecta Plaza Abadías con C. Mayor nº 8 justo enfrente)
         { pts: [{ x: 0.34, y: 0.56 }, { x: 0.39, y: 0.49 }, { x: 0.44, y: 0.43 }, { x: 0.48, y: 0.40 }], width: 7.5, main: false },
-        // C. los Parrales (de Fuente Verde / Plaza Abadías hasta Plaza San Antonio)
         { pts: [{ x: 0.39, y: 0.66 }, { x: 0.48, y: 0.58 }, { x: 0.56, y: 0.50 }], width: 8.5, main: true },
-        // C. el Mesón (sale de C. Mayor nº 9 hacia el NE y enlaza con C. el Terrero)
         { pts: [{ x: 0.43, y: 0.35 }, { x: 0.49, y: 0.27 }, { x: 0.54, y: 0.21 }], width: 7.5, main: true },
-        // Enlace transversal norte entre C. el Mesón y C. el Terrero
         { pts: [{ x: 0.46, y: 0.18 }, { x: 0.54, y: 0.21 }, { x: 0.61, y: 0.25 }], width: 7.5, main: true },
-        // C. Eras Cantón (al noroeste, sube desde C. Mayor hacia el NE paralela al oeste de Tr.ª Mayor)
         { pts: [{ x: 0.22, y: 0.18 }, { x: 0.27, y: 0.12 }, { x: 0.35, y: 0.02 }], width: 7.5, main: true },
-        // C. la Paz (conecta C. Eras Cantón con Travesía Cantón / Tr.ª Mayor)
         { pts: [{ x: 0.27, y: 0.12 }, { x: 0.31, y: 0.08 }, { x: 0.37, y: 0.14 }], width: 7.5, main: true },
-        // Travesía Cantón / Tr.ª Mayor (sube desde C. Mayor más al sureste que C. Eras Cantón)
         { pts: [{ x: 0.32, y: 0.25 }, { x: 0.37, y: 0.14 }, { x: 0.45, y: 0.02 }], width: 7.5, main: true },
-        // C. Terrero (de Plaza San Antonio hacia el noreste)
         { pts: [{ x: 0.56, y: 0.47 }, { x: 0.62, y: 0.24 }, { x: 0.75, y: 0.02 }], width: 8.5, main: true },
-        // Cta. San Antonio (de Plaza San Antonio hacia el sur)
         { pts: [{ x: 0.56, y: 0.50 }, { x: 0.56, y: 0.61 }, { x: 0.54, y: 0.71 }, { x: 0.50, y: 0.82 }, { x: 0.54, y: 0.96 }], width: 8.5, main: true },
-        // C. Nueva
         { pts: [{ x: 0.41, y: 0.75 }, { x: 0.45, y: 0.84 }, { x: 0.50, y: 0.91 }, { x: 0.56, y: 0.99 }], width: 8, main: true },
         { pts: [{ x: 0.44, y: 0.81 }, { x: 0.50, y: 0.82 }], width: 6.5, main: false },
-        // C. la Cuesta y Cam. del Plano
         { pts: [{ x: 0.56, y: 0.47 }, { x: 0.67, y: 0.60 }, { x: 0.85, y: 0.63 }, { x: 0.99, y: 0.65 }], width: 8.5, main: true },
-        // Tr.ª la Cuesta
         { pts: [{ x: 0.67, y: 0.60 }, { x: 0.60, y: 0.66 }, { x: 0.54, y: 0.71 }], width: 7, main: false },
-        // C. San Vicente
         { pts: [{ x: 0.65, y: 0.62 }, { x: 0.76, y: 0.77 }], width: 6.5, main: false },
-        // C. Eras Cuesta
         { pts: [{ x: 0.55, y: 0.74 }, { x: 0.63, y: 0.86 }, { x: 0.72, y: 0.90 }], width: 6.5, main: false },
-        // C. Vallado & C. Clavel
         { pts: [{ x: 0.63, y: 0.51 }, { x: 0.86, y: 0.56 }], width: 7, main: false },
         { pts: [{ x: 0.85, y: 0.63 }, { x: 0.86, y: 0.49 }, { x: 0.96, y: 0.22 }, { x: 0.99, y: 0.16 }], width: 8, main: true },
-        // C. Sta. Lucía & Tr.ª Sta. Lucía
         { pts: [{ x: 0.63, y: 0.51 }, { x: 0.72, y: 0.27 }, { x: 0.84, y: 0.04 }], width: 7, main: false },
-        // Tr.ª Mayor norte
         { pts: [{ x: 0.23, y: 0.19 }, { x: 0.36, y: 0.02 }], width: 6.5, main: false }
       ];
 
-      // Manzanas edificadas
       const TOWN_BLOCKS = [
         { x: 0.25, y: 0.25, w: 0.13, h: 0.12, rot: 0.58 },
         { x: 0.33, y: 0.37, w: 0.09, h: 0.13, rot: -0.52 },
@@ -612,9 +548,7 @@
         { x: 0.36, y: 0.13, w: 0.09, h: 0.08, rot: -0.55 }
       ];
 
-      // Puntos de interés del callejero de Caudé
       const LANDMARKS = [
-        // Fuente Verde a la derecha de la Carretera de Caudé avanzando hacia el pueblo
         { x: 0.36, y: 0.74, label: 'Fuente Verde', color: '#15803D', icon: 'tree' },
         { x: 0.45, y: 0.41, label: 'Bar El Horno "K.U.D."', color: '#D97706', icon: 'pin' },
         { x: 0.47, y: 0.31, label: 'Casa Rural Estrella Mudéjar', color: '#475569', icon: 'pin' },
@@ -622,7 +556,6 @@
         { x: 0.78, y: 0.78, label: 'La Quibla de Abuhan', color: '#DB2777', icon: 'pin' }
       ];
 
-      // Etiquetas de calles
       const STREET_LABELS = [
         { text: 'Ctra. de Caudé', x: 0.22, y: 0.84, angle: -0.92, bold: true },
         { text: 'C. Mayor', x: 0.30, y: 0.25, angle: 0.68, bold: true },
@@ -658,6 +591,7 @@
         filterMode: 'ALL',
         images: {},
         manualSlideIndex: null,
+        lastSyncedMultiSlide: -1,
         activeSlideRects: [],
         lightboxOpen: false,
         lightboxStopId: null,
@@ -673,7 +607,6 @@
         camZoom: 1.45,
         mediaRecorder: null,
         recordedChunks: [],
-        isRecording: false,
         isRecording: false
       };
 
@@ -698,12 +631,8 @@
       const multiSlotActions = document.getElementById('multiSlotActions');
       const slotStopNum = document.getElementById('slotStopNum');
       const slotStopCaption = document.getElementById('slotStopCaption');
-      const currentStopFileInput = document.getElementById('currentStopFileInput');
-      const currentStopMultiFileInput = document.getElementById('currentStopMultiFileInput');
       const openLargePreviewBtn = document.getElementById('openLargePreviewBtn');
       const openMultiLargePreviewBtn = document.getElementById('openMultiLargePreviewBtn');
-      const clearCurrentStopImgBtn = document.getElementById('clearCurrentStopImgBtn');
-      const clearAllMultiImgsBtn = document.getElementById('clearAllMultiImgsBtn');
 
       const timelineSlider = document.getElementById('timelineSlider');
       const timelinePercent = document.getElementById('timelinePercent');
@@ -730,10 +659,6 @@
       const toggleMarkerBtn = document.getElementById('toggleMarkerBtn');
       const downloadLocalHtmlBtn = document.getElementById('downloadLocalHtmlBtn');
       const markerStatusText = document.getElementById('markerStatusText');
-      const bulkDropZone = document.getElementById('bulkDropZone');
-      const bulkAutoMatchBtn = document.getElementById('bulkAutoMatchBtn');
-      const bulkAutoMatchInput = document.getElementById('bulkAutoMatchInput');
-      const multiUploadLabel = document.getElementById('multiUploadLabel');
       const recordBtn = document.getElementById('recordBtn');
       const recordBtnLabel = document.getElementById('recordBtnLabel');
       const recordDot = document.getElementById('recordDot');
@@ -786,6 +711,79 @@
         return Math.max(1.15, Math.min(4.2, len * 8.5));
       }
 
+      // Carga automática de imágenes del repositorio (compatible con GitHub Pages y Linux)
+      function tryLoadImage(url) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = url;
+        });
+      }
+
+      function buildFilenameCandidates(expectedName) {
+        const base = expectedName.replace(/\.[^.]+$/, '');
+        const baseVariants = [base];
+        if (base !== base.toUpperCase()) baseVariants.push(base.toUpperCase());
+        if (/^\d$/.test(base)) baseVariants.push('0' + base);
+
+        const exts = ['jpg', 'JPG', 'jpeg', 'JPEG', 'png', 'PNG', 'webp', 'WEBP'];
+        const candidates = [];
+        for (const b of baseVariants) {
+          for (const ext of exts) {
+            candidates.push(`${b}.${ext}`);
+          }
+        }
+        return [...new Set(candidates)];
+      }
+
+      async function preloadRepositoryImages() {
+        let loadedCount = 0;
+        const tasks = [];
+
+        ROUTE_STOPS.forEach((stop) => {
+          const maxSlots = getStopMaxSlots(stop.id);
+          if (maxSlots > 1 && !Array.isArray(state.images[stop.id])) {
+            state.images[stop.id] = Array(maxSlots).fill(null);
+          }
+
+          (stop.expectedFiles || []).forEach((expectedName, slotIdx) => {
+            tasks.push((async () => {
+              const candidates = buildFilenameCandidates(expectedName);
+              for (const candidate of candidates) {
+                const url = `./${candidate}`;
+                const imgEl = await tryLoadImage(url);
+                if (imgEl) {
+                  const record = { url, name: candidate, imgEl };
+                  if (maxSlots > 1) {
+                    state.images[stop.id][slotIdx] = record;
+                  } else {
+                    state.images[stop.id] = record;
+                  }
+                  loadedCount++;
+                  return;
+                }
+              }
+            })());
+          });
+        });
+
+        await Promise.all(tasks);
+        renderStopsList();
+        syncActiveStopSlotUI();
+
+        const currentStop = ROUTE_STOPS[state.currentStopIndex];
+        if (currentStop && stopHasAnyImage(currentStop.id) && !state.lightboxOpen && !state.lightboxOpenedForStop[currentStop.id] && state.phase === 'PAUSED') {
+          openStopLightbox(currentStop.id, 0);
+        }
+
+        if (loadedCount === 0) {
+          showToast('No se encontraron imágenes en la carpeta del repositorio (0.jpg–30.jpg).', 5000);
+        } else {
+          showToast(`${loadedCount} fotografía(s) cargadas automáticamente.`, 3000);
+        }
+      }
+
       // Open large modal for the given stop; pauses route until closed
       function openStopLightbox(stopId, initialSlideIdx = 0) {
         const stop = ROUTE_STOPS.find((s) => s.id === stopId);
@@ -819,7 +817,9 @@
           state.lightboxSlideIdx = 0;
         }
         const currentEntry = loadedSlides[state.lightboxSlideIdx];
-        lightboxImage.src = currentEntry.url;
+        if (lightboxImage.getAttribute('src') !== currentEntry.url) {
+          lightboxImage.src = currentEntry.url;
+        }
         lightboxFilename.textContent = currentEntry.name;
 
         if (loadedSlides.length > 1) {
@@ -881,7 +881,6 @@
         }
       }
 
-      // Sample position along a polyline at normalized progress t in [0, 1]
       function samplePolyline(waypoints, t) {
         if (!waypoints || waypoints.length === 0) return { x: 0.5, y: 0.5, label: '' };
         if (waypoints.length === 1) return { x: waypoints[0].x, y: waypoints[0].y, label: waypoints[0].label || '' };
@@ -914,7 +913,6 @@
         return { x: last.x, y: last.y, label: last.label || '' };
       }
 
-      // Toast helper
       let toastTimeout = null;
       function showToast(msg, duration = 3600) {
         toastBanner.textContent = msg;
@@ -925,7 +923,6 @@
         }, duration);
       }
 
-      // Populate quick-jump select dropdown
       ROUTE_STOPS.forEach((stop, idx) => {
         const opt = document.createElement('option');
         opt.value = String(idx);
@@ -933,7 +930,6 @@
         stopSelect.appendChild(opt);
       });
 
-      // Render Right-Hand Checklist of all 28 Stops
       function renderStopsList() {
         stopsListContainer.innerHTML = '';
         let totalUploaded = 0;
@@ -991,27 +987,7 @@
 
           left.appendChild(badge);
           left.appendChild(info);
-          left.addEventListener('click', () => jumpToStop(idx, true));
-
-          card.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            card.classList.add('ring-2', 'ring-[#C84B31]');
-          });
-          card.addEventListener('dragleave', () => {
-            card.classList.remove('ring-2', 'ring-[#C84B31]');
-          });
-          card.addEventListener('drop', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            card.classList.remove('ring-2', 'ring-[#C84B31]');
-            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-              if (maxSlots > 1) {
-                assignMultipleImagesToStop(stop.id, e.dataTransfer.files);
-              } else {
-                assignImageToStop(stop.id, e.dataTransfer.files[0], 0);
-              }
-            }
-          });
+          card.addEventListener('click', () => jumpToStop(idx, true));
 
           const right = document.createElement('div');
           right.className = 'flex items-center gap-1.5 shrink-0';
@@ -1021,66 +997,37 @@
             : [state.images[stop.id] || null];
 
           slotsArray.forEach((imgData, slotIndex) => {
-            const slotWrap = document.createElement('div');
-            slotWrap.className = 'relative';
-
             const expectedName = (stop.expectedFiles && stop.expectedFiles[slotIndex]) || `Foto ${slotIndex + 1}`;
-            const slotLabelTitle = maxSlots > 1 ? `${expectedName} (${slotIndex + 1}/${maxSlots})` : expectedName;
-
             const thumbBox = document.createElement('div');
             thumbBox.title = imgData
-              ? `Cambiar ${slotLabelTitle} (${imgData.name})`
-              : `Insertar ${slotLabelTitle} para ${stop.name}`;
+              ? `Ver ${imgData.name} en grande`
+              : `${expectedName} no disponible`;
             thumbBox.className = [
-              'relative w-10 h-10 rounded-xl flex items-center justify-center overflow-hidden cursor-pointer border transition text-[9.5px] font-mono font-bold',
+              'relative w-10 h-10 rounded-xl flex items-center justify-center overflow-hidden border transition text-[9.5px] font-mono font-bold',
               imgData
-                ? 'border-[#2F5D50] bg-emerald-500/10'
-                : 'border-dashed border-zinc-400 dark:border-zinc-600 hover:border-[#C84B31] text-zinc-500 dark:text-zinc-400'
+                ? 'border-[#2F5D50] bg-emerald-500/10 cursor-pointer hover:scale-105'
+                : 'border-dashed border-zinc-400/70 dark:border-zinc-600 text-zinc-400 dark:text-zinc-500'
             ].join(' ');
 
             if (imgData) {
               const img = document.createElement('img');
               img.src = imgData.url;
-              img.alt = `${stop.name} (${slotLabelTitle})`;
-              img.className = 'w-full h-full object-cover pointer-events-none';
+              img.alt = `${stop.name} (${expectedName})`;
+              img.className = 'w-full h-full object-cover';
               thumbBox.appendChild(img);
+              thumbBox.addEventListener('click', (e) => {
+                e.stopPropagation();
+                jumpToStop(idx, false);
+                const loadedBefore = slotsArray.slice(0, slotIndex).filter(Boolean).length;
+                openStopLightbox(stop.id, loadedBefore);
+              });
             } else {
               const span = document.createElement('span');
-              span.className = 'pointer-events-none';
-              span.textContent = `+${expectedName.replace(/\.[^.]+$/, '')}`;
+              span.textContent = expectedName.replace(/\.[^.]+$/, '');
               thumbBox.appendChild(span);
             }
 
-            const fileInput = document.createElement('input');
-            fileInput.type = 'file';
-            fileInput.accept = 'image/*';
-            fileInput.title = thumbBox.title;
-            fileInput.className = 'absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10';
-            fileInput.addEventListener('click', (e) => e.stopPropagation());
-            fileInput.addEventListener('change', (e) => {
-              if (e.target.files && e.target.files[0]) {
-                assignImageToStop(stop.id, e.target.files[0], slotIndex);
-                e.target.value = '';
-              }
-            });
-
-            thumbBox.appendChild(fileInput);
-            slotWrap.appendChild(thumbBox);
-
-            if (imgData) {
-              const removeBtn = document.createElement('button');
-              removeBtn.type = 'button';
-              removeBtn.title = `Quitar ${slotLabelTitle}`;
-              removeBtn.className = 'absolute -top-1.5 -right-1.5 z-20 w-4 h-4 rounded-full bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 text-[10px] font-bold flex items-center justify-center shadow-xs hover:bg-[#C84B31] hover:text-white transition';
-              removeBtn.textContent = '×';
-              removeBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                clearImageFromStop(stop.id, maxSlots > 1 ? slotIndex : null);
-              });
-              slotWrap.appendChild(removeBtn);
-            }
-
-            right.appendChild(slotWrap);
+            right.appendChild(thumbBox);
           });
 
           card.appendChild(left);
@@ -1099,166 +1046,6 @@
         }[m]));
       }
 
-      // Assign uploaded image file to a stop (and specific slot index for multi-photo stops)
-      function assignImageToStop(stopId, file, slotIndex = 0, silent = false) {
-        try {
-          if (!file) return;
-          const maxSlots = getStopMaxSlots(stopId);
-          if (maxSlots > 1 && !Array.isArray(state.images[stopId])) {
-            state.images[stopId] = Array(maxSlots).fill(null);
-          }
-
-          const handleLoadedImage = (imgSrc, imgEl) => {
-            const record = { url: imgSrc, name: file.name || `imagen_${stopId}.jpg`, imgEl };
-            if (maxSlots > 1) {
-              state.images[stopId][slotIndex] = record;
-            } else {
-              state.images[stopId] = record;
-            }
-            delete state.lightboxOpenedForStop[stopId];
-
-            renderStopsList();
-            syncActiveStopSlotUI();
-
-            const activeStop = ROUTE_STOPS[state.currentStopIndex];
-            if (activeStop && activeStop.id === stopId && state.phase === 'PAUSED') {
-              const loaded = getStopImagesArray(stopId).filter(Boolean);
-              const slideIdx = Math.max(0, loaded.findIndex((x) => x === record));
-              openStopLightbox(stopId, slideIdx);
-            } else if (!silent) {
-              const slotSuffix = maxSlots > 1 ? ` (Foto ${slotIndex + 1}/${maxSlots})` : '';
-              showToast(`Imagen "${record.name}" asignada a la Parada ${String(stopId).padStart(2, '0')}${slotSuffix}.`);
-            }
-          };
-
-          // Decode via FileReader (Data URL) first so file:// and sandboxed iframes never block blob: URLs
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            const dataUrl = ev.target && ev.target.result;
-            if (!dataUrl) {
-              if (!silent) showToast(`Archivo vacío o ilegible: ${file.name || 'imagen'}`);
-              return;
-            }
-            const imgEl = new Image();
-            imgEl.onload = () => handleLoadedImage(dataUrl, imgEl);
-            imgEl.onerror = async () => {
-              // Fallback: normalize MIME type (e.g. .JPG without MIME) and decode with createImageBitmap
-              try {
-                const lower = (file.name || '').toLowerCase();
-                const inferredMime = file.type || (lower.endsWith('.png') ? 'image/png' : lower.endsWith('.webp') ? 'image/webp' : 'image/jpeg');
-                const typedBlob = new Blob([file], { type: inferredMime });
-                if (typeof createImageBitmap === 'function') {
-                  const bmp = await createImageBitmap(typedBlob);
-                  const tmpCanvas = document.createElement('canvas');
-                  tmpCanvas.width = bmp.width;
-                  tmpCanvas.height = bmp.height;
-                  tmpCanvas.getContext('2d').drawImage(bmp, 0, 0);
-                  const normalizedDataUrl = tmpCanvas.toDataURL('image/jpeg', 0.92);
-                  const finalImg = new Image();
-                  finalImg.onload = () => handleLoadedImage(normalizedDataUrl, finalImg);
-                  finalImg.src = normalizedDataUrl;
-                } else {
-                  const fallbackUrl = URL.createObjectURL(typedBlob);
-                  const finalImg = new Image();
-                  finalImg.onload = () => handleLoadedImage(fallbackUrl, finalImg);
-                  finalImg.onerror = () => {
-                    if (!silent) showToast(`Formato no compatible en "${file.name}". Prueba guardándola como JPG o PNG.`);
-                  };
-                  finalImg.src = fallbackUrl;
-                }
-              } catch (decodeErr) {
-                if (!silent) showToast(`No se pudo decodificar "${file.name}" (${decodeErr.message || 'formato no soportado'}).`);
-              }
-            };
-            imgEl.src = dataUrl;
-          };
-          reader.onerror = () => {
-            const errReason = reader.error ? reader.error.name : 'permiso denegado';
-            if (!silent) showToast(`El navegador bloqueó la lectura local de "${file.name}" (${errReason}).`);
-          };
-          reader.readAsDataURL(file);
-        } catch (err) {
-          if (!silent) showToast(`Error al procesar la imagen: ${err.message || err}`);
-        }
-      }
-
-      // Auto-match uploaded files by filename (e.g., 1.jpg -> P01 slot 0, 13a.jpg -> P10, 26b.jpg -> P22, etc.)
-      function autoMatchBulkFiles(fileList) {
-        const files = Array.from(fileList || []);
-        if (files.length === 0) return;
-        let matchedCount = 0;
-        const unmatchedNames = [];
-
-        files.forEach((file) => {
-          const baseName = file.name.trim().toLowerCase().replace(/\.[^.]+$/, '');
-          let matched = false;
-          for (const stop of ROUTE_STOPS) {
-            const expList = stop.expectedFiles || [];
-            for (let sIdx = 0; sIdx < expList.length; sIdx++) {
-              const expBase = expList[sIdx].toLowerCase().replace(/\.[^.]+$/, '');
-              if (baseName === expBase) {
-                assignImageToStop(stop.id, file, sIdx, true);
-                matchedCount++;
-                matched = true;
-                break;
-              }
-            }
-            if (matched) break;
-          }
-          if (!matched) {
-            unmatchedNames.push(file.name);
-          }
-        });
-
-        if (matchedCount > 0) {
-          const extra = unmatchedNames.length > 0 ? ` (${unmatchedNames.length} sin coincidencia de número)` : '';
-          showToast(`¡${matchedCount} foto(s) asociadas automáticamente a su parada!${extra}`, 4500);
-        } else {
-          showToast('Ningún nombre coincidió con 0.jpg–30.jpg. Puedes subirlas manualmente en cada parada.');
-        }
-      }
-
-      function assignMultipleImagesToStop(stopId, fileList) {
-        const maxSlots = getStopMaxSlots(stopId);
-        if (maxSlots <= 1) return;
-        if (!Array.isArray(state.images[stopId])) {
-          state.images[stopId] = Array(maxSlots).fill(null);
-        }
-        const files = Array.from(fileList).slice(0, maxSlots);
-        let nextSlot = 0;
-        files.forEach((file) => {
-          const emptyIdx = state.images[stopId].findIndex((item) => item === null);
-          const targetSlot = emptyIdx !== -1 ? emptyIdx : nextSlot % maxSlots;
-          assignImageToStop(stopId, file, targetSlot);
-          nextSlot++;
-        });
-      }
-
-      function clearImageFromStop(stopId, slotIndex = null) {
-        const maxSlots = getStopMaxSlots(stopId);
-        if (maxSlots > 1) {
-          if (Array.isArray(state.images[stopId])) {
-            if (slotIndex === null) {
-              state.images[stopId].forEach((item) => {
-                if (item && item.url) URL.revokeObjectURL(item.url);
-              });
-              state.images[stopId] = Array(maxSlots).fill(null);
-            } else if (state.images[stopId][slotIndex]) {
-              URL.revokeObjectURL(state.images[stopId][slotIndex].url);
-              state.images[stopId][slotIndex] = null;
-            }
-          }
-        } else if (state.images[stopId]) {
-          URL.revokeObjectURL(state.images[stopId].url);
-          delete state.images[stopId];
-        }
-        if (state.lightboxOpen && state.lightboxStopId === stopId) {
-          renderLightboxContent();
-        }
-        renderStopsList();
-        syncActiveStopSlotUI();
-      }
-
       function syncActiveStopSlotUI() {
         const stop = ROUTE_STOPS[state.currentStopIndex];
         const numStr = String(stop.id).padStart(2, '0');
@@ -1275,86 +1062,57 @@
           activeStopMultiBox.classList.add('flex');
           multiSlotActions.classList.remove('hidden');
           multiSlotActions.classList.add('flex');
-          if (multiUploadLabel) {
-            multiUploadLabel.textContent = `+ Subir hasta ${maxSlots} Fotos (6s)`;
-          }
 
           const slots = Array.isArray(state.images[stop.id]) ? state.images[stop.id] : Array(maxSlots).fill(null);
           const loadedCount = slots.filter(Boolean).length;
           const activeSlide = getActiveSlideIndex();
+          state.lastSyncedMultiSlide = activeSlide;
           activeStopMultiBox.innerHTML = '';
 
           for (let i = 0; i < maxSlots; i++) {
             const item = slots[i];
             const isCurrentSlide = i === activeSlide;
             const expName = (stop.expectedFiles && stop.expectedFiles[i]) || `Foto ${i + 1}`;
-            const wrap = document.createElement('div');
-            wrap.className = 'relative';
 
             const box = document.createElement('div');
             box.title = item
-              ? `${expName} (${i + 1}/${maxSlots}): ${item.name} (clic para cambiar)`
-              : `Subir ${expName} (${i + 1}/${maxSlots} · 6s)`;
+              ? `Ver ${item.name} en grande`
+              : `${expName} no disponible`;
             box.className = [
-              'relative w-12 h-12 rounded-xl border flex items-center justify-center overflow-hidden cursor-pointer transition bg-white/80 dark:bg-zinc-800/80',
+              'relative w-12 h-12 rounded-xl border flex items-center justify-center overflow-hidden transition bg-white/80 dark:bg-zinc-800/80',
               isCurrentSlide
                 ? 'ring-2 ring-[#C84B31] border-[#C84B31]'
                 : item
                   ? 'border-[#2F5D50]'
-                  : 'border-dashed border-zinc-400 dark:border-zinc-600 hover:border-[#C84B31]'
+                  : 'border-dashed border-zinc-400 dark:border-zinc-600',
+              item ? 'cursor-pointer hover:scale-105' : ''
             ].join(' ');
 
             if (item) {
               const img = document.createElement('img');
               img.src = item.url;
               img.alt = `${stop.name} - Foto ${i + 1}`;
-              img.className = 'w-full h-full object-cover pointer-events-none';
+              img.className = 'w-full h-full object-cover';
               box.appendChild(img);
+              box.addEventListener('click', () => {
+                const loadedBefore = slots.slice(0, i).filter(Boolean).length;
+                openStopLightbox(stop.id, loadedBefore);
+              });
             } else {
               const sp = document.createElement('span');
-              sp.className = 'font-mono text-[9.5px] font-bold text-[#C84B31] dark:text-amber-400 text-center leading-tight pointer-events-none';
+              sp.className = 'font-mono text-[9.5px] font-bold text-zinc-400 text-center leading-tight';
               sp.innerHTML = `${escapeHtml(expName)}<br/>${i + 1}/${maxSlots}`;
               box.appendChild(sp);
             }
 
-            const inp = document.createElement('input');
-            inp.type = 'file';
-            inp.accept = 'image/*';
-            inp.title = box.title;
-            inp.className = 'absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10';
-            inp.addEventListener('change', (e) => {
-              if (e.target.files && e.target.files[0]) {
-                assignImageToStop(stop.id, e.target.files[0], i);
-                e.target.value = '';
-              }
-            });
-
-            box.appendChild(inp);
-            wrap.appendChild(box);
-
-            if (item) {
-              const rm = document.createElement('button');
-              rm.type = 'button';
-              rm.title = `Quitar Foto ${i + 1}/${maxSlots}`;
-              rm.className = 'absolute -top-1.5 -right-1.5 z-20 w-4 h-4 rounded-full bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 text-[10px] font-bold flex items-center justify-center shadow-xs hover:bg-[#C84B31] hover:text-white transition';
-              rm.textContent = '×';
-              rm.addEventListener('click', (e) => {
-                e.stopPropagation();
-                clearImageFromStop(stop.id, i);
-              });
-              wrap.appendChild(rm);
-            }
-
-            activeStopMultiBox.appendChild(wrap);
+            activeStopMultiBox.appendChild(box);
           }
 
           if (loadedCount > 0) {
             slotStopCaption.textContent = `${loadedCount}/${maxSlots} fotos (${stop.expectedFiles.join(', ')}) · Presentación de 6s en grande`;
-            clearAllMultiImgsBtn.classList.remove('hidden');
             openMultiLargePreviewBtn.classList.remove('hidden');
           } else {
-            slotStopCaption.textContent = `${maxSlots} ranuras (${stop.expectedFiles.join(', ')}) · Presentación 6s c/u`;
-            clearAllMultiImgsBtn.classList.add('hidden');
+            slotStopCaption.textContent = `Sin fotos disponibles (${stop.expectedFiles.join(', ')})`;
             openMultiLargePreviewBtn.classList.add('hidden');
           }
         } else {
@@ -1371,22 +1129,19 @@
             activeStopThumbImg.src = imgData.url;
             activeStopThumbImg.classList.remove('hidden');
             activeStopThumbPlaceholder.classList.add('hidden');
-            slotStopCaption.textContent = `Foto cargada: ${imgData.name} (esperada: ${expSingle})`;
-            clearCurrentStopImgBtn.classList.remove('hidden');
+            slotStopCaption.textContent = `Foto cargada: ${imgData.name}`;
             openLargePreviewBtn.classList.remove('hidden');
           } else {
             activeStopThumbImg.src = '';
             activeStopThumbImg.classList.add('hidden');
             activeStopThumbPlaceholder.textContent = expSingle;
             activeStopThumbPlaceholder.classList.remove('hidden');
-            slotStopCaption.textContent = `Pendiente archivo ${expSingle} (ranura lista para subir foto)`;
-            clearCurrentStopImgBtn.classList.add('hidden');
+            slotStopCaption.textContent = `Sin imagen disponible (${expSingle})`;
             openLargePreviewBtn.classList.add('hidden');
           }
         }
       }
 
-      // Jump directly to a stop index
       function jumpToStop(index, openModalIfLoaded = false) {
         const clamped = Math.max(0, Math.min(ROUTE_STOPS.length - 1, index));
         if (state.lightboxOpen) {
@@ -1397,6 +1152,7 @@
         state.phase = 'PAUSED';
         state.phaseElapsed = 0;
         state.manualSlideIndex = null;
+        state.lastSyncedMultiSlide = -1;
         delete state.lightboxOpenedForStop[ROUTE_STOPS[clamped].id];
         state.walkerX = ROUTE_STOPS[clamped].x;
         state.walkerY = ROUTE_STOPS[clamped].y;
@@ -1417,7 +1173,6 @@
         return Math.min(maxSlots - 1, Math.floor(state.phaseElapsed / SLIDESHOW_SECONDS_PER_PHOTO));
       }
 
-      // Canvas Responsive Sizing
       let canvasW = 800;
       let canvasH = 550;
       function resizeCanvas() {
@@ -1431,7 +1186,6 @@
       }
       window.addEventListener('resize', resizeCanvas);
 
-      // Camera & Coordinate Transform
       function updateCamera(dt) {
         const targetX = state.followCamera ? state.walkerX : 0.50;
         const targetY = state.followCamera ? state.walkerY : 0.50;
@@ -1489,15 +1243,12 @@
         ctx.restore();
       }
 
-      // Render Caudé Map, Street Network, Landmarks, Route, and "Mañico" Walker
       function renderScene(nowSec) {
         const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
 
-        // 1. Background terrain (Vega / tierras de Caudé)
         ctx.fillStyle = isDark ? '#191816' : '#F3EFE6';
         ctx.fillRect(0, 0, canvasW, canvasH);
 
-        // Soft agricultural fields around Caudé
         ctx.save();
         ctx.fillStyle = isDark ? 'rgba(47, 93, 80, 0.14)' : 'rgba(222, 232, 213, 0.65)';
         ctx.beginPath();
@@ -1508,7 +1259,6 @@
         ctx.fill();
         ctx.restore();
 
-        // Acequia / Arroyo y Vía del Ferrocarril al suroeste de Caudé
         ctx.save();
         const streamPts = [{ x: 0.01, y: 0.38 }, { x: 0.11, y: 0.43 }, { x: 0.21, y: 0.75 }, { x: 0.28, y: 0.99 }].map((p) => worldToScreen(p.x, p.y));
         ctx.beginPath();
@@ -1527,7 +1277,6 @@
         ctx.setLineDash([]);
         ctx.restore();
 
-        // 2. Town Building Blocks
         TOWN_BLOCKS.forEach((blk) => {
           const p = worldToScreen(blk.x, blk.y);
           const bw = blk.w * (canvasW - 56) * state.camZoom;
@@ -1544,7 +1293,6 @@
           ctx.restore();
         });
 
-        // 3. Street Network (Casing + Road Fill)
         TOWN_ROADS.forEach((road) => {
           const pts = road.pts.map((pt) => worldToScreen(pt.x, pt.y));
           const scaledW = road.width * Math.max(0.85, state.camZoom * 0.85);
@@ -1566,7 +1314,6 @@
           ctx.restore();
         });
 
-        // 4. Street Labels & Landmarks
         STREET_LABELS.forEach((lbl) => {
           const p = worldToScreen(lbl.x, lbl.y);
           ctx.save();
@@ -1602,12 +1349,10 @@
           ctx.restore();
         });
 
-        // 5. Full Route Polyline & Completed Progress Highlight
         ctx.save();
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
 
-        // Planned path (dashed)
         ctx.beginPath();
         let movedFirst = false;
         for (let i = 0; i < ROUTE_STOPS.length - 1; i++) {
@@ -1628,7 +1373,6 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // Walked path (solid terracotta)
         ctx.beginPath();
         let startedWalked = false;
         for (let i = 0; i < state.currentStopIndex; i++) {
@@ -1672,7 +1416,6 @@
           state.currentStopIndex === 12;
         drawBacktrackingLoopHighlight(ctx, isInDetour11to12, isDark);
 
-        // 6. All 28 Stop Markers
         ROUTE_STOPS.forEach((stop, idx) => {
           const pos = worldToScreen(stop.x, stop.y);
           const isCurrent = idx === state.currentStopIndex;
@@ -1717,7 +1460,6 @@
           }
         });
 
-        // 7. Mini Canvas Inset when stopped
         const currentStop = ROUTE_STOPS[state.currentStopIndex];
         state.activeSlideRects = [];
         const maxSlotsInset = getStopMaxSlots(currentStop.id);
@@ -1736,10 +1478,8 @@
           }
         }
 
-        // 8. Walker ("Mañico")
         drawWalker(ctx, walkerScreen.x, walkerScreen.y, state.phase === 'WALKING', state.walkCycle, state.walkerFacing, nowSec);
 
-        // 9. Footer Branding inside Canvas (visible in video recordings)
         ctx.save();
         ctx.font = '600 10.5px "JetBrains Mono", monospace';
         ctx.fillStyle = isDark ? 'rgba(228, 228, 231, 0.72)' : 'rgba(24, 24, 27, 0.68)';
@@ -1820,7 +1560,7 @@
 
         ctx.font = '500 10px "Inter", sans-serif';
         ctx.fillStyle = isDark ? '#D4D4D8' : '#52525B';
-        ctx.fillText('Ranura lista para insertar foto', x + 10, y + 36);
+        ctx.fillText('Sin fotografía en el repositorio', x + 10, y + 36);
         ctx.restore();
       }
 
@@ -1926,7 +1666,6 @@
         }
         ctx.restore();
 
-        // Progress bar for current slide
         const barY = sy + imgH + 4;
         ctx.fillStyle = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)';
         roundRectPath(ctx, sx, barY, imgW, 3.5, 2);
@@ -1935,7 +1674,6 @@
         roundRectPath(ctx, sx, barY, Math.max(4, imgW * slideProgress), 3.5, 2);
         ctx.fill();
 
-        // Clickable slide selector pills [1] [2] [3]
         const pillW = 22;
         const pillH = 14;
         const gap = 5;
@@ -1963,7 +1701,6 @@
         ctx.restore();
       }
 
-      // Draw traditional Aragonese "Mañico" character (cachirulo, vest, faja roja)
       function drawWalker(ctx, x, y, isWalking, walkCycle, facing, nowSec) {
         const stepSwing = isWalking ? Math.sin(walkCycle) * 5.5 : 0;
         const bob = isWalking ? Math.abs(Math.sin(walkCycle)) * 2.5 : Math.sin(nowSec * 3) * 1.1;
@@ -1971,7 +1708,6 @@
         ctx.save();
         ctx.translate(x, y);
 
-        // Ground shadow
         ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
         ctx.beginPath();
         ctx.ellipse(0, 3, 10, 4.2, 0, 0, Math.PI * 2);
@@ -1980,7 +1716,6 @@
         ctx.translate(0, -bob);
         ctx.scale(facing, 1);
 
-        // Legs & alpargatas
         ctx.strokeStyle = '#18181B';
         ctx.lineWidth = 3.2;
         ctx.lineCap = 'round';
@@ -1991,7 +1726,6 @@
         ctx.lineTo(2.5 + stepSwing, 1);
         ctx.stroke();
 
-        // White shirt & black Aragonese vest
         ctx.fillStyle = '#FFFFFF';
         roundRectPath(ctx, -6.5, -21, 13, 13, 4);
         ctx.fill();
@@ -1999,11 +1733,9 @@
         roundRectPath(ctx, -6, -21, 12, 11, 3);
         ctx.fill();
 
-        // Red faja (sash)
         ctx.fillStyle = '#DC2626';
         ctx.fillRect(-6.2, -11.5, 12.4, 3.2);
 
-        // Arms
         ctx.strokeStyle = '#F5D0A9';
         ctx.lineWidth = 2.6;
         ctx.beginPath();
@@ -2011,13 +1743,11 @@
         ctx.lineTo(stepSwing * 0.85, -10.5);
         ctx.stroke();
 
-        // Head
         ctx.fillStyle = '#F5D0A9';
         ctx.beginPath();
         ctx.arc(0, -26.5, 6.2, 0, Math.PI * 2);
         ctx.fill();
 
-        // Cachirulo (traditional red-and-black checkered headscarf)
         ctx.fillStyle = '#DC2626';
         ctx.beginPath();
         ctx.arc(0, -28.2, 6.4, Math.PI * 1.05, Math.PI * 1.98);
@@ -2030,7 +1760,6 @@
         ctx.lineTo(6, -28.5);
         ctx.stroke();
         ctx.setLineDash([]);
-        // Cachirulo knot at back
         ctx.fillStyle = '#DC2626';
         ctx.beginPath();
         ctx.moveTo(-5.8, -28.5);
@@ -2039,7 +1768,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Eye
         ctx.fillStyle = '#18181B';
         ctx.beginPath();
         ctx.arc(2.5, -26.8, 1.1, 0, Math.PI * 2);
@@ -2048,7 +1776,6 @@
         ctx.restore();
       }
 
-      // Sync top HUD badges and bottom timeline slider
       function syncHUDAndTimeline() {
         const currentStop = ROUTE_STOPS[state.currentStopIndex];
         let continuousProgress = state.currentStopIndex;
@@ -2088,11 +1815,13 @@
         timelinePercent.textContent = `${pct}%`;
 
         if (getStopMaxSlots(currentStop.id) > 1 && state.phase === 'PAUSED') {
-          syncActiveStopSlotUI();
+          const activeSlide = getActiveSlideIndex();
+          if (activeSlide !== state.lastSyncedMultiSlide) {
+            syncActiveStopSlotUI();
+          }
         }
       }
 
-      // Simulation Step
       function updateSimulation(dt) {
         if (state.lightboxOpen) {
           const loadedSlides = getStopImagesArray(state.lightboxStopId).filter(Boolean);
@@ -2167,6 +1896,7 @@
             state.phase = 'PAUSED';
             state.phaseElapsed = 0;
             state.manualSlideIndex = null;
+            state.lastSyncedMultiSlide = -1;
             renderStopsList();
             syncActiveStopSlotUI();
 
@@ -2177,7 +1907,6 @@
         }
       }
 
-      // Main Animation Loop
       let lastFrameTime = performance.now();
       function mainLoop(now) {
         const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
@@ -2191,7 +1920,6 @@
         requestAnimationFrame(mainLoop);
       }
 
-      // UI Controls & Listeners
       function updatePlayPauseUI() {
         if (state.isPlaying) {
           playIcon.classList.add('hidden');
@@ -2232,7 +1960,6 @@
         jumpToStop(parseInt(e.target.value, 10), true);
       });
 
-      // Lightbox controls
       closeLightboxBtn.addEventListener('click', () => {
         closeStopLightbox(true);
       });
@@ -2268,6 +1995,11 @@
         openStopLightbox(stop.id, 0);
       });
 
+      activeStopThumbImg.addEventListener('click', () => {
+        const stop = ROUTE_STOPS[state.currentStopIndex];
+        openStopLightbox(stop.id, 0);
+      });
+
       openMultiLargePreviewBtn.addEventListener('click', () => {
         const stop = ROUTE_STOPS[state.currentStopIndex];
         openStopLightbox(stop.id, 0);
@@ -2295,6 +2027,7 @@
         state.currentStopIndex = Math.min(ROUTE_STOPS.length - 1, baseIdx);
         state.nextStopIndex = Math.min(ROUTE_STOPS.length - 1, baseIdx + 1);
         state.manualSlideIndex = null;
+        state.lastSyncedMultiSlide = -1;
 
         if (frac < 0.04 || baseIdx >= ROUTE_STOPS.length - 1) {
           state.phase = 'PAUSED';
@@ -2351,29 +2084,7 @@
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 4000);
-        showToast('Archivo "ruta-arbolicos-caude-local.html" descargado. Ábrelo con doble clic en tu navegador.');
-      });
-
-      // Support pasting local images directly with Ctrl+V into the currently selected stop
-      document.addEventListener('paste', (e) => {
-        const items = e.clipboardData && e.clipboardData.items;
-        if (!items) return;
-        const imageFiles = [];
-        for (let i = 0; i < items.length; i++) {
-          if (items[i].type && items[i].type.startsWith('image/')) {
-            const f = items[i].getAsFile();
-            if (f) imageFiles.push(f);
-          }
-        }
-        if (imageFiles.length > 0) {
-          e.preventDefault();
-          const stop = ROUTE_STOPS[state.currentStopIndex];
-          if (getStopMaxSlots(stop.id) > 1) {
-            assignMultipleImagesToStop(stop.id, imageFiles);
-          } else {
-            assignImageToStop(stop.id, imageFiles[0], 0);
-          }
-        }
+        showToast('Archivo "ruta-arbolicos-caude-local.html" descargado.');
       });
 
       // Click directly on canvas stop badges or multi-photo slide pills [1] [2] [3]
@@ -2400,56 +2111,6 @@
         }
       });
 
-      currentStopFileInput.addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) {
-          const stop = ROUTE_STOPS[state.currentStopIndex];
-          assignImageToStop(stop.id, e.target.files[0], 0);
-          e.target.value = '';
-        }
-      });
-
-      currentStopMultiFileInput.addEventListener('change', (e) => {
-        if (e.target.files && e.target.files.length > 0) {
-          const stop = ROUTE_STOPS[state.currentStopIndex];
-          assignMultipleImagesToStop(stop.id, e.target.files);
-          e.target.value = '';
-        }
-      });
-
-      clearCurrentStopImgBtn.addEventListener('click', () => {
-        const stop = ROUTE_STOPS[state.currentStopIndex];
-        clearImageFromStop(stop.id, null);
-      });
-
-      clearAllMultiImgsBtn.addEventListener('click', () => {
-        const stop = ROUTE_STOPS[state.currentStopIndex];
-        clearImageFromStop(stop.id, null);
-      });
-
-      bulkDropZone.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        bulkDropZone.classList.add('bg-[#2F5D50]/25');
-      });
-
-      bulkDropZone.addEventListener('dragleave', () => {
-        bulkDropZone.classList.remove('bg-[#2F5D50]/25');
-      });
-
-      bulkDropZone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        bulkDropZone.classList.remove('bg-[#2F5D50]/25');
-        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-          autoMatchBulkFiles(e.dataTransfer.files);
-        }
-      });
-
-      bulkAutoMatchInput.addEventListener('change', (e) => {
-        if (e.target.files && e.target.files.length > 0) {
-          autoMatchBulkFiles(e.target.files);
-          e.target.value = '';
-        }
-      });
-
       filterAllBtn.addEventListener('click', () => {
         state.filterMode = 'ALL';
         filterAllBtn.className = 'px-2.5 py-1 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-semibold';
@@ -2464,7 +2125,6 @@
         renderStopsList();
       });
 
-      // Copy cue sheet using document.execCommand('copy')
       exportManifestBtn.addEventListener('click', () => {
         const lines = [
           'RUTA DE LOS ARBOLICOS CAUDÉ — ASOCIACIÓN DE VECINOS DE CAUDÉ (TERUEL, ARAGÓN)',
@@ -2503,7 +2163,6 @@
         document.body.removeChild(ta);
       });
 
-      // Canvas Video Recording (.webm) for external video editing
       recordBtn.addEventListener('click', () => {
         if (state.isRecording && state.mediaRecorder) {
           state.mediaRecorder.stop();
@@ -2566,6 +2225,7 @@
       syncActiveStopSlotUI();
       updatePlayPauseUI();
       requestAnimationFrame(mainLoop);
+      preloadRepositoryImages();
     })();
   </script>
 </body>
