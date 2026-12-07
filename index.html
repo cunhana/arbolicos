@@ -733,52 +733,78 @@
         return [...new Set(candidates)];
       }
 
-      async function preloadRepositoryImages() {
-        let loadedCount = 0;
-        const tasks = [];
+      
+async function preloadRepositoryImages() {
+  let loadedCount = 0;
+  const missingFiles = [];
+  const tasks = [];
 
-        ROUTE_STOPS.forEach((stop) => {
-          const maxSlots = getStopMaxSlots(stop.id);
-          if (maxSlots > 1 && !Array.isArray(state.images[stop.id])) {
-            state.images[stop.id] = Array(maxSlots).fill(null);
-          }
+  ROUTE_STOPS.forEach((stop) => {
+    const maxSlots = getStopMaxSlots(stop.id);
 
-          (stop.expectedFiles || []).forEach((expectedName, slotIdx) => {
-            tasks.push((async () => {
-              const candidates = buildFilenameCandidates(expectedName);
-              for (const candidate of candidates) {
-                const url = `./${candidate}`;
-                const imgEl = await tryLoadImage(url);
-                if (imgEl) {
-                  const record = { url, name: candidate, imgEl };
-                  if (maxSlots > 1) {
-                    state.images[stop.id][slotIdx] = record;
-                  } else {
-                    state.images[stop.id] = record;
-                  }
-                  loadedCount++;
-                  return;
-                }
-              }
-            })());
-          });
-        });
+    if (maxSlots > 1 && !Array.isArray(state.images[stop.id])) {
+      state.images[stop.id] = Array(maxSlots).fill(null);
+    }
 
-        await Promise.all(tasks);
-        renderStopsList();
-        syncActiveStopSlotUI();
+    (stop.expectedFiles || []).forEach((filename, slotIdx) => {
+      tasks.push((async () => {
+        const url = new URL(filename, document.baseURI).href;
+        const imgEl = await tryLoadImage(url);
 
-        const currentStop = ROUTE_STOPS[state.currentStopIndex];
-        if (currentStop && stopHasAnyImage(currentStop.id) && !state.lightboxOpen && !state.lightboxOpenedForStop[currentStop.id] && state.phase === 'PAUSED') {
-          openStopLightbox(currentStop.id, 0);
+        if (!imgEl) {
+          missingFiles.push(filename);
+          return;
         }
 
-        if (loadedCount === 0) {
-          showToast('No se encontraron imágenes en la carpeta del repositorio (0.jpg–30.jpg).', 5000);
+        const record = {
+          url,
+          name: filename,
+          imgEl
+        };
+
+        if (maxSlots > 1) {
+          state.images[stop.id][slotIdx] = record;
         } else {
-          showToast(`${loadedCount} fotografía(s) cargadas automáticamente.`, 3000);
+          state.images[stop.id] = record;
         }
-      }
+
+        loadedCount++;
+      })());
+    });
+  });
+
+  await Promise.all(tasks);
+
+  renderStopsList();
+  syncActiveStopSlotUI();
+
+  const currentStop = ROUTE_STOPS[state.currentStopIndex];
+
+  if (
+    currentStop &&
+    stopHasAnyImage(currentStop.id) &&
+    !state.lightboxOpen &&
+    !state.lightboxOpenedForStop[currentStop.id] &&
+    state.phase === 'PAUSED'
+  ) {
+    openStopLightbox(currentStop.id, 0);
+  }
+
+  if (missingFiles.length > 0) {
+    console.error('Fotografías no encontradas:', missingFiles);
+
+    showToast(
+      `${loadedCount} fotografías cargadas. Faltan: ${missingFiles.join(', ')}`,
+      7000
+    );
+  } else {
+    showToast(
+      `${loadedCount} de 33 fotografías cargadas correctamente.`,
+      4000
+    );
+  }
+}
+
 
       function openStopLightbox(stopId, initialSlideIdx = 0) {
         const stop = ROUTE_STOPS.find((s) => s.id === stopId);
