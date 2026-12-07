@@ -576,7 +576,6 @@
         { text: 'C. Clavel', x: 0.95, y: 0.21, angle: -0.98, bold: false }
       ];
 
-      // Application State
       const state = {
         currentStopIndex: 0,
         nextStopIndex: 1,
@@ -610,7 +609,6 @@
         isRecording: false
       };
 
-      // DOM Elements
       const canvas = document.getElementById('routeCanvas');
       const ctx = canvas.getContext('2d');
       const canvasContainer = document.getElementById('canvasContainer');
@@ -664,7 +662,6 @@
       const recordDot = document.getElementById('recordDot');
       const toastBanner = document.getElementById('toastBanner');
 
-      // Lightbox DOM refs
       const photoLightboxModal = document.getElementById('photoLightboxModal');
       const lightboxStopBadge = document.getElementById('lightboxStopBadge');
       const lightboxSlideBadge = document.getElementById('lightboxSlideBadge');
@@ -711,7 +708,6 @@
         return Math.max(1.15, Math.min(4.2, len * 8.5));
       }
 
-      // Carga automática de imágenes del repositorio (compatible con GitHub Pages y Linux)
       function tryLoadImage(url) {
         return new Promise((resolve) => {
           const img = new Image();
@@ -784,7 +780,6 @@
         }
       }
 
-      // Open large modal for the given stop; pauses route until closed
       function openStopLightbox(stopId, initialSlideIdx = 0) {
         const stop = ROUTE_STOPS.find((s) => s.id === stopId);
         if (!stop) return;
@@ -856,7 +851,6 @@
         }
       }
 
-      // Close large modal and immediately advance walker to the next stop
       function closeStopLightbox(advanceRoute = true) {
         if (!state.lightboxOpen) return;
         const stopIdx = state.currentStopIndex;
@@ -2087,7 +2081,6 @@
         showToast('Archivo "ruta-arbolicos-caude-local.html" descargado.');
       });
 
-      // Click directly on canvas stop badges or multi-photo slide pills [1] [2] [3]
       canvas.addEventListener('click', (e) => {
         const rect = canvas.getBoundingClientRect();
         const cx = e.clientX - rect.left;
