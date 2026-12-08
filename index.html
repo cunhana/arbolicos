@@ -136,9 +136,7 @@
               Ruta pausada · Cierra para continuar
             </span>
           </div>
-          <h2 id="lightboxStopTitle" class="font-serif text-lg sm:text-2xl font-bold leading-snug mt-0.5 truncate">
-            Calle de la Iglesia · Intersección Carretera de Teruel
-          </h2>
+          <h2 id="lightboxStopTitle" class="hidden">Imagen de la parada</h2>
         </div>
 
         <button id="closeLightboxBtn" type="button"
@@ -173,7 +171,7 @@
         <div class="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-300 min-w-0">
           <span id="lightboxFilename" class="font-mono font-semibold truncate">imagen.jpg</span>
           <span class="text-zinc-400">·</span>
-          <span id="lightboxZoneNote" class="truncate">Asociación de Vecinos de Caudé</span>
+          <span id="lightboxZoneNote" class="hidden"></span>
         </div>
         <div id="lightboxThumbsBar" class="flex items-center gap-2"></div>
       </div>
@@ -227,7 +225,7 @@
           <div class="flex items-center gap-3 min-w-0">
             <!-- Single-photo thumbnail box -->
             <div id="activeStopThumbBox" class="w-12 h-12 rounded-2xl border border-dashed border-zinc-400 dark:border-zinc-600 bg-white/70 dark:bg-zinc-800/70 flex items-center justify-center overflow-hidden shrink-0">
-              <img id="activeStopThumbImg" src="" alt="Vista previa parada" class="hidden w-full h-full object-cover cursor-pointer" />
+              <img id="activeStopThumbImg" src="" alt="Vista previa parada" class="hidden w-full h-full object-cover" />
               <span id="activeStopThumbPlaceholder" class="font-mono text-[10px] text-zinc-500 text-center leading-tight px-1">0.jpg</span>
             </div>
 
@@ -248,8 +246,8 @@
           <div id="singleSlotActions" class="flex items-center gap-2 shrink-0">
             <button id="openLargePreviewBtn" type="button"
               class="hidden px-3 py-2 rounded-xl bg-[#2F5D50] hover:bg-[#24493E] text-white text-xs font-semibold transition shadow-xs"
-              title="Abrir esta imagen en grande">
-              Ver en grande
+              title="Ver el árbol en grande">
+              Ver árbol
             </button>
           </div>
 
@@ -257,8 +255,8 @@
           <div id="multiSlotActions" class="hidden items-center gap-2 shrink-0">
             <button id="openMultiLargePreviewBtn" type="button"
               class="hidden px-3 py-2 rounded-xl bg-[#2F5D50] hover:bg-[#24493E] text-white text-xs font-semibold transition shadow-xs"
-              title="Ver presentación en grande">
-              Ver en grande
+              title="Ver presentación del árbol en grande">
+              Ver árbol
             </button>
           </div>
         </div>
@@ -325,9 +323,9 @@
           <div class="flex flex-col gap-1">
             <div class="flex justify-between text-xs">
               <span class="font-medium text-zinc-600 dark:text-zinc-300">Velocidad del mañico</span>
-              <span id="speedValueLabel" class="font-mono font-semibold text-[#C84B31] dark:text-amber-400">1.0x</span>
+              <span id="speedValueLabel" class="font-mono font-semibold text-[#C84B31] dark:text-amber-400">0.5x</span>
             </div>
-            <input id="speedSlider" type="range" min="0.5" max="3.0" step="0.25" value="1.0" class="w-full editorial-slider" />
+            <input id="speedSlider" type="range" min="0.5" max="3.0" step="0.25" value="0.5" class="w-full editorial-slider" />
           </div>
 
           <div class="flex flex-col gap-1">
@@ -383,7 +381,7 @@
           <span>Presentación de 6s y vista en grande</span>
         </div>
         <p class="text-zinc-700 dark:text-zinc-300">
-          Al llegar a cada parada con foto, la imagen se abre en grande hasta que pulses <strong>Cerrar y seguir ruta</strong> (o <kbd class="px-1 py-0.5 rounded bg-black/10 dark:bg-white/10 font-mono">Esc</kbd>). En las paradas con 2 o 3 fotos (<strong>Plaza Abadías nº 8</strong>, <strong>C/ el Horno nº 3</strong> y <strong>Tr.ª la Cuesta nº 6</strong>) se reproducen en presentación de <strong>6 segundos por foto</strong>.
+          Al llegar a cada parada, la ruta continúa sin abrir automáticamente las fotografías. Cuando haya imágenes disponibles, pulsa <strong>Ver árbol</strong> para ver la imagen ampliada o la presentación. En las paradas con varias fotografías, se reproducen en presentación de <strong>6 segundos por foto</strong>.
         </p>
       </div>
     </aside>
@@ -583,7 +581,7 @@
         phaseElapsed: 0,
         walkDuration: 1.35,
         pauseDuration: 2.2,
-        speed: 1.0,
+        speed: 0.5,
         isPlaying: true,
         followCamera: true,
         showEditMarkers: true,
@@ -733,78 +731,47 @@
         return [...new Set(candidates)];
       }
 
-      
-async function preloadRepositoryImages() {
-  let loadedCount = 0;
-  const missingFiles = [];
-  const tasks = [];
+      async function preloadRepositoryImages() {
+        let loadedCount = 0;
+        const tasks = [];
 
-  ROUTE_STOPS.forEach((stop) => {
-    const maxSlots = getStopMaxSlots(stop.id);
+        ROUTE_STOPS.forEach((stop) => {
+          const maxSlots = getStopMaxSlots(stop.id);
+          if (maxSlots > 1 && !Array.isArray(state.images[stop.id])) {
+            state.images[stop.id] = Array(maxSlots).fill(null);
+          }
 
-    if (maxSlots > 1 && !Array.isArray(state.images[stop.id])) {
-      state.images[stop.id] = Array(maxSlots).fill(null);
-    }
+          (stop.expectedFiles || []).forEach((expectedName, slotIdx) => {
+            tasks.push((async () => {
+              const candidates = buildFilenameCandidates(expectedName);
+              for (const candidate of candidates) {
+                const url = `./${candidate}`;
+                const imgEl = await tryLoadImage(url);
+                if (imgEl) {
+                  const record = { url, name: candidate, imgEl };
+                  if (maxSlots > 1) {
+                    state.images[stop.id][slotIdx] = record;
+                  } else {
+                    state.images[stop.id] = record;
+                  }
+                  loadedCount++;
+                  return;
+                }
+              }
+            })());
+          });
+        });
 
-    (stop.expectedFiles || []).forEach((filename, slotIdx) => {
-      tasks.push((async () => {
-        const url = new URL(filename, document.baseURI).href;
-        const imgEl = await tryLoadImage(url);
+        await Promise.all(tasks);
+        renderStopsList();
+        syncActiveStopSlotUI();
 
-        if (!imgEl) {
-          missingFiles.push(filename);
-          return;
-        }
-
-        const record = {
-          url,
-          name: filename,
-          imgEl
-        };
-
-        if (maxSlots > 1) {
-          state.images[stop.id][slotIdx] = record;
+        if (loadedCount === 0) {
+          showToast('No se encontraron imágenes en la carpeta del repositorio (0.jpg–30.jpg).', 5000);
         } else {
-          state.images[stop.id] = record;
+          showToast(`${loadedCount} fotografía(s) cargadas automáticamente.`, 3000);
         }
-
-        loadedCount++;
-      })());
-    });
-  });
-
-  await Promise.all(tasks);
-
-  renderStopsList();
-  syncActiveStopSlotUI();
-
-  const currentStop = ROUTE_STOPS[state.currentStopIndex];
-
-  if (
-    currentStop &&
-    stopHasAnyImage(currentStop.id) &&
-    !state.lightboxOpen &&
-    !state.lightboxOpenedForStop[currentStop.id] &&
-    state.phase === 'PAUSED'
-  ) {
-    openStopLightbox(currentStop.id, 0);
-  }
-
-  if (missingFiles.length > 0) {
-    console.error('Fotografías no encontradas:', missingFiles);
-
-    showToast(
-      `${loadedCount} fotografías cargadas. Faltan: ${missingFiles.join(', ')}`,
-      7000
-    );
-  } else {
-    showToast(
-      `${loadedCount} de 33 fotografías cargadas correctamente.`,
-      4000
-    );
-  }
-}
-
+      }
 
       function openStopLightbox(stopId, initialSlideIdx = 0) {
         const stop = ROUTE_STOPS.find((s) => s.id === stopId);
@@ -819,8 +786,8 @@ async function preloadRepositoryImages() {
         state.lightboxOpenedForStop[stopId] = true;
 
         lightboxStopBadge.textContent = `PARADA ${String(stop.id).padStart(2, '0')} / ${ROUTE_STOPS.length - 1}`;
-        lightboxStopTitle.textContent = stop.name;
-        lightboxZoneNote.textContent = `${stop.zone} · Asociación de Vecinos de Caudé`;
+        lightboxStopTitle.textContent = 'Imagen del árbol';
+        lightboxZoneNote.textContent = '';
 
         photoLightboxModal.classList.remove('hidden');
         photoLightboxModal.classList.add('flex');
@@ -1007,7 +974,7 @@ async function preloadRepositoryImages() {
 
           left.appendChild(badge);
           left.appendChild(info);
-          card.addEventListener('click', () => jumpToStop(idx, true));
+          card.addEventListener('click', () => jumpToStop(idx, false));
 
           const right = document.createElement('div');
           right.className = 'flex items-center gap-1.5 shrink-0';
@@ -1020,7 +987,7 @@ async function preloadRepositoryImages() {
             const expectedName = (stop.expectedFiles && stop.expectedFiles[slotIndex]) || `Foto ${slotIndex + 1}`;
             const thumbBox = document.createElement('div');
             thumbBox.title = imgData
-              ? `Ver ${imgData.name} en grande`
+              ? `Ver ${imgData.name} ampliada` 
               : `${expectedName} no disponible`;
             thumbBox.className = [
               'relative w-10 h-10 rounded-xl flex items-center justify-center overflow-hidden border transition text-[9.5px] font-mono font-bold',
@@ -1037,9 +1004,9 @@ async function preloadRepositoryImages() {
               thumbBox.appendChild(img);
               thumbBox.addEventListener('click', (e) => {
                 e.stopPropagation();
+                // Selecciona la parada y abre directamente la foto o presentación en grande.
                 jumpToStop(idx, false);
-                const loadedBefore = slotsArray.slice(0, slotIndex).filter(Boolean).length;
-                openStopLightbox(stop.id, loadedBefore);
+                openStopLightbox(stop.id, slotIndex);
               });
             } else {
               const span = document.createElement('span');
@@ -1105,7 +1072,7 @@ async function preloadRepositoryImages() {
                 : item
                   ? 'border-[#2F5D50]'
                   : 'border-dashed border-zinc-400 dark:border-zinc-600',
-              item ? 'cursor-pointer hover:scale-105' : ''
+              item ? '' : ''
             ].join(' ');
 
             if (item) {
@@ -1114,10 +1081,6 @@ async function preloadRepositoryImages() {
               img.alt = `${stop.name} - Foto ${i + 1}`;
               img.className = 'w-full h-full object-cover';
               box.appendChild(img);
-              box.addEventListener('click', () => {
-                const loadedBefore = slots.slice(0, i).filter(Boolean).length;
-                openStopLightbox(stop.id, loadedBefore);
-              });
             } else {
               const sp = document.createElement('span');
               sp.className = 'font-mono text-[9.5px] font-bold text-zinc-400 text-center leading-tight';
@@ -1179,9 +1142,6 @@ async function preloadRepositoryImages() {
         renderStopsList();
         syncActiveStopSlotUI();
 
-        if (openModalIfLoaded && stopHasAnyImage(ROUTE_STOPS[clamped].id)) {
-          openStopLightbox(ROUTE_STOPS[clamped].id, 0);
-        }
       }
 
       function getActiveSlideIndex() {
@@ -1861,12 +1821,7 @@ async function preloadRepositoryImages() {
 
         if (state.phase === 'PAUSED') {
           const currentStop = ROUTE_STOPS[state.currentStopIndex];
-          if (stopHasAnyImage(currentStop.id) && !state.lightboxOpenedForStop[currentStop.id]) {
-            openStopLightbox(currentStop.id, 0);
-            return;
-          }
-
-          state.phaseElapsed += scaledDt;
+          state.phaseElapsed += dt;
           const pauseDur = getEffectivePauseDuration(currentStop);
           if (state.phaseElapsed >= pauseDur) {
             state.manualSlideIndex = null;
@@ -1920,9 +1875,6 @@ async function preloadRepositoryImages() {
             renderStopsList();
             syncActiveStopSlotUI();
 
-            if (stopHasAnyImage(arrivedStop.id)) {
-              openStopLightbox(arrivedStop.id, 0);
-            }
           }
         }
       }
@@ -1955,29 +1907,29 @@ async function preloadRepositoryImages() {
       playPauseBtn.addEventListener('click', () => {
         if (!state.isPlaying && state.currentStopIndex >= ROUTE_STOPS.length - 1 && state.phase === 'PAUSED' && state.phaseElapsed >= getEffectivePauseDuration(ROUTE_STOPS[state.currentStopIndex])) {
           state.lightboxOpenedForStop = {};
-          jumpToStop(0, true);
+          jumpToStop(0, false);
         }
         state.isPlaying = !state.isPlaying;
         updatePlayPauseUI();
       });
 
       prevStopBtn.addEventListener('click', () => {
-        jumpToStop(Math.max(0, state.currentStopIndex - 1), true);
+        jumpToStop(Math.max(0, state.currentStopIndex - 1), false);
       });
 
       nextStopBtn.addEventListener('click', () => {
-        jumpToStop(Math.min(ROUTE_STOPS.length - 1, state.currentStopIndex + 1), true);
+        jumpToStop(Math.min(ROUTE_STOPS.length - 1, state.currentStopIndex + 1), false);
       });
 
       restartBtn.addEventListener('click', () => {
         state.lightboxOpenedForStop = {};
-        jumpToStop(0, true);
+        jumpToStop(0, false);
         state.isPlaying = true;
         updatePlayPauseUI();
       });
 
       stopSelect.addEventListener('change', (e) => {
-        jumpToStop(parseInt(e.target.value, 10), true);
+        jumpToStop(parseInt(e.target.value, 10), false);
       });
 
       closeLightboxBtn.addEventListener('click', () => {
@@ -2011,11 +1963,6 @@ async function preloadRepositoryImages() {
       });
 
       openLargePreviewBtn.addEventListener('click', () => {
-        const stop = ROUTE_STOPS[state.currentStopIndex];
-        openStopLightbox(stop.id, 0);
-      });
-
-      activeStopThumbImg.addEventListener('click', () => {
         const stop = ROUTE_STOPS[state.currentStopIndex];
         openStopLightbox(stop.id, 0);
       });
@@ -2124,7 +2071,7 @@ async function preloadRepositoryImages() {
         for (let i = 0; i < ROUTE_STOPS.length; i++) {
           const sp = worldToScreen(ROUTE_STOPS[i].x, ROUTE_STOPS[i].y);
           if (Math.hypot(cx - sp.x, cy - sp.y) <= 18) {
-            jumpToStop(i, true);
+            jumpToStop(i, false);
             break;
           }
         }
