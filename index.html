@@ -222,7 +222,7 @@
               Pausa: 2.2s
             </div>
             <div id="hudDetourBadge" class="hidden rounded-xl bg-[#C84B31] text-white font-mono text-[10.5px] font-semibold px-2.5 py-1 shadow-sm max-w-[295px] text-right">
-              RODEO CANTÓN: C/ Mayor 50 →  C/ Eras Cantón / Cantón → C/ la Paz 4 → Trª Canton → C/ Mayor 24 → C/ Mesón 11
+              RECORRIDO: C/ Mayor 50 → regreso hacia nº 46 → C/ Eras Cantón (paso) → C/ la Paz 4 (parada) → Travesía del Cantón → C/ Mayor 24 → continuación hacia C/ el Mesón 11
             </div>
           </div>
         </div>
@@ -435,9 +435,9 @@
         { id: 7,  code: 'P07', name: 'Calle Mayor nº 24', zone: 'C/ Mayor · Cruce Travesía Cantón', expectedFiles: ['11.jpg'], x: 0.28, y: 0.23, note: 'Calle Mayor nº 24, cruce con Travesía Cantón (imagen 11.jpg).' },
         { id: 8,  code: 'P08', name: 'Calle Mayor nº 28', zone: 'C/ Mayor', expectedFiles: ['12.jpg'], x: 0.23, y: 0.19, note: 'Calle Mayor nº 28 (imagen 12.jpg).' },
         { id: 9,  code: 'P09', name: 'Calle Mayor nº 46', zone: 'C/ Mayor · Sector Noroeste', expectedFiles: ['13.jpg'], x: 0.17, y: 0.15, note: 'Calle Mayor nº 46 (imagen 13.jpg).' },
-        { id: 10, code: 'P10', name: 'Calle Mayor nº 50', zone: 'C/ Mayor · Extremo Noroeste', expectedFiles: ['13a.jpg'], x: 0.13, y: 0.12, note: 'Calle Mayor nº 50 (imagen 13a.jpg); vuelve por C/ Mayor y gira hacia Tr.ª Cantón / C/ la Paz.' },
-        { id: 11, code: 'P11', name: 'Calle la Paz nº 4', zone: 'C/ la Paz · Entre Tr.ª Cantón y C/ Eras Cantón', expectedFiles: ['14.jpg'], x: 0.31, y: 0.08, note: 'Vuelta desde C/ Mayor nº 50 por Tr.ª Cantón (paso) hasta C/ la Paz nº 4 (14.jpg).' },
-        { id: 12, code: 'P12', name: 'Calle el Mesón nº 11', zone: 'C/ el Mesón · Desde C/ Mayor nº 9', expectedFiles: ['15.jpg'], x: 0.49, y: 0.27, note: 'Sigue por C/ Eras Cantón (paso) hasta C/ Mayor, baja sin parada al nº 9 y entra a C/ el Mesón nº 11 (15.jpg).' },
+        { id: 10, code: 'P10', name: 'Calle Mayor nº 50', zone: 'C/ Mayor · Extremo Noroeste', expectedFiles: ['13a.jpg'], x: 0.13, y: 0.12, note: 'Calle Mayor nº 50 (imagen 13a.jpg). Desde aquí regresa hacia el nº 46 y continúa por C/ Eras Cantón, sin parada, hasta C/ la Paz nº 4.' },
+        { id: 11, code: 'P11', name: 'Calle la Paz nº 4', zone: 'C/ la Paz · Parada', expectedFiles: ['14.jpg'], x: 0.31, y: 0.08, note: 'Parada en C/ la Paz nº 4 (14.jpg). Después continúa por Travesía del Cantón, sin parada, hasta C/ Mayor nº 24.' },
+        { id: 12, code: 'P12', name: 'Calle el Mesón nº 11', zone: 'C/ el Mesón · Desde C/ Mayor nº 24', expectedFiles: ['15.jpg'], x: 0.49, y: 0.27, note: 'Desde C/ la Paz nº 4 continúa por Travesía del Cantón hasta C/ Mayor nº 24 (paso); sigue por C/ Mayor hasta el desvío hacia C/ el Mesón nº 11 (15.jpg).' },
         { id: 13, code: 'P13', name: 'Calle el Terrero nº 12', zone: 'C/ el Terrero · Conexión desde C/ el Mesón', expectedFiles: ['16.jpg'], x: 0.61, y: 0.25, note: 'Continúa desde C/ el Mesón hacia Calle el Terrero nº 12 (imagen 16.jpg).' },
         { id: 14, code: 'P14', name: 'Cuesta San Antonio nº 1', zone: 'Entorno Plaza San Antonio · Salida Cta. San Antonio', expectedFiles: ['17.jpg'], x: 0.56, y: 0.51, note: 'En el entorno de Plaza San Antonio, inicio Cuesta San Antonio nº 1 (imagen 17.jpg).' },
         { id: 15, code: 'P15', name: 'Cuesta San Antonio nº 4', zone: 'Entorno Plaza San Antonio · Cta. San Antonio', expectedFiles: ['19.jpg'], x: 0.56, y: 0.56, note: 'En el entorno de Plaza San Antonio, Cuesta San Antonio nº 4 (imagen 19.jpg).' },
@@ -468,20 +468,20 @@
         9:  [{ x: 0.17, y: 0.15 }, { x: 0.13, y: 0.12 }],
         10: [
           { x: 0.13, y: 0.12, label: 'C/ Mayor nº 50' },
-          { x: 0.23, y: 0.19, label: 'Vuelta C/ Mayor nº 28' },
-          { x: 0.33, y: 0.24, label: 'Travesía Cantón / Tr.ª Mayor (paso)' },
-          { x: 0.37, y: 0.14, label: 'Travesía Cantón (paso)' },
-          { x: 0.31, y: 0.08, label: 'C/ la Paz nº 4' }
+          { x: 0.17, y: 0.15, label: 'Regreso hacia C/ Mayor nº 46 (sin parada)' },
+          { x: 0.22, y: 0.18, label: 'Entrada a C/ Eras Cantón' },
+          { x: 0.27, y: 0.12, label: 'C/ Eras Cantón (sin parada)' },
+          { x: 0.31, y: 0.08, label: 'C/ la Paz nº 4 (parada)' }
         ],
         11: [
           { x: 0.31, y: 0.08, label: 'C/ la Paz nº 4' },
-          { x: 0.27, y: 0.12, label: 'C/ Eras Cantón (paso)' },
-          { x: 0.22, y: 0.18, label: 'C/ Eras Cantón -> C/ Mayor (paso)' },
+          { x: 0.37, y: 0.14, label: 'Travesía del Cantón (sin parada)' },
+          { x: 0.32, y: 0.25, label: 'Enlace con C/ Mayor (sin parada)' },
           { x: 0.28, y: 0.23, label: 'C/ Mayor nº 24 (paso)' },
           { x: 0.33, y: 0.27, label: 'C/ Mayor nº 18 (paso)' },
           { x: 0.38, y: 0.31, label: 'C/ Mayor nº 12 (paso)' },
-          { x: 0.43, y: 0.35, label: 'C/ Mayor nº 9 (Desvío)' },
-          { x: 0.49, y: 0.27, label: 'C/ el Mesón nº 11' }
+          { x: 0.43, y: 0.35, label: 'C/ Mayor nº 9 (desvío)' },
+          { x: 0.49, y: 0.27, label: 'C/ el Mesón nº 11 (parada)' }
         ],
         12: [
           { x: 0.49, y: 0.27, label: 'C/ el Mesón nº 11' },
@@ -512,7 +512,7 @@
         ...SEGMENT_STREET_PATHS[11].slice(1),
         ...SEGMENT_STREET_PATHS[12].slice(1)
       ];
-      const DETOUR_11_TO_12_DURATION = 4.6;
+      const CANTON_ROUTE_SEGMENT_DURATION = 4.6;
       const SLIDESHOW_SECONDS_PER_PHOTO = 6.0;
 
       const TOWN_ROADS = [
@@ -714,7 +714,7 @@
       }
 
       function getSegmentWalkDuration(fromStopIndex) {
-        if (fromStopIndex === 10 || fromStopIndex === 11) return DETOUR_11_TO_12_DURATION;
+        if (fromStopIndex === 10 || fromStopIndex === 11) return CANTON_ROUTE_SEGMENT_DURATION;
         const pts = SEGMENT_STREET_PATHS[fromStopIndex];
         if (!pts || pts.length < 2) return state.walkDuration;
         let len = 0;
@@ -1408,10 +1408,7 @@
         ctx.restore();
 
         const isInDetour11to12 =
-          ((state.currentStopIndex === 10 || state.currentStopIndex === 11 || state.currentStopIndex === 12) && state.phase === 'WALKING') ||
-          state.currentStopIndex === 10 ||
-          state.currentStopIndex === 11 ||
-          state.currentStopIndex === 12;
+          (state.currentStopIndex === 10 || state.currentStopIndex === 11);
         drawBacktrackingLoopHighlight(ctx, isInDetour11to12, isDark);
 
         ROUTE_STOPS.forEach((stop, idx) => {
@@ -1578,7 +1575,7 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
-        const arrowSegments = [1, 3, 5, 7, 10, 12];
+        const arrowSegments = [1, 3, 5, 7, 9];
         arrowSegments.forEach((segIdx) => {
           if (segIdx >= pts.length - 1) return;
           const a = pts[segIdx];
@@ -1784,14 +1781,14 @@
           hudPhaseBadge.textContent = state.lightboxOpen ? 'VIENDO FOTO EN GRANDE' : 'EN PARADA';
           hudPhaseBadge.className = 'font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#2F5D50] text-white font-semibold';
           hudPauseCountdown.textContent = state.lightboxOpen ? 'Pausado (Modal)' : `Pausa: ${rem.toFixed(1)}s`;
-          if (state.currentStopIndex === 10 || state.currentStopIndex === 11 || state.currentStopIndex === 12) {
+          if (state.currentStopIndex === 10 || state.currentStopIndex === 11) {
             hudDetourBadge.classList.remove('hidden');
           } else {
             hudDetourBadge.classList.add('hidden');
           }
         } else {
-          const isDetour = (state.currentStopIndex === 10 || state.currentStopIndex === 11 || state.currentStopIndex === 12) &&
-            (state.nextStopIndex === 11 || state.nextStopIndex === 12 || state.nextStopIndex === 13);
+          const isDetour = (state.currentStopIndex === 10 || state.currentStopIndex === 11) &&
+            (state.nextStopIndex === 11 || state.nextStopIndex === 12);
           hudPhaseBadge.textContent = isDetour ? 'RODEO C/ ERAS CANTÓN' : 'CAMINANDO';
           hudPhaseBadge.className = 'font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#C84B31] text-white font-semibold';
           const segDur = getSegmentWalkDuration(state.currentStopIndex);
