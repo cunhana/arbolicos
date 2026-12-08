@@ -82,7 +82,7 @@
               Caudé · Teruel · Aragón
             </span>
             <span class="font-mono text-[11px] text-zinc-500 dark:text-zinc-400 hidden sm:inline">
-              28 Paradas (0.jpg → 30.jpg) · Asociación de Vecinos de Caudé 2026
+              28 Paradas (0.jpg → 30.jpg) · Asociación de Vecinos de Caudé
             </span>
           </div>
           <h1 class="font-serif text-lg sm:text-xl md:text-2xl font-bold tracking-tight truncate">
@@ -106,6 +106,13 @@
           <span>Marcas Edición: <strong id="markerStatusText">ON</strong></span>
         </button>
 
+        <button id="musicToggleBtn" type="button" aria-pressed="false"
+          class="px-3 py-2 rounded-xl text-xs font-semibold border border-[#2F5D50]/35 bg-[#2F5D50]/10 text-[#2F5D50] dark:text-emerald-300 hover:bg-[#2F5D50]/20 transition flex items-center gap-1.5 shadow-xs"
+          title="Activa o silencia la música ambiental del recorrido">
+          <span id="musicToggleIcon" aria-hidden="true">♪</span>
+          <span id="musicToggleLabel">Activar sonido</span>
+        </button>
+
         <button id="recordBtn" type="button"
           class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:opacity-90 transition flex items-center gap-2 shadow-sm"
           title="Graba el recorrido animado del lienzo como archivo de vídeo WebM">
@@ -115,6 +122,11 @@
       </div>
     </div>
   </header>
+
+  <!-- Música ambiental: coloca musica.mpeg en la raíz del repositorio -->
+  <audio id="backgroundMusic" loop preload="none">
+    <source src="musica.mpeg" type="audio/mpeg" />
+  </audio>
 
   <!-- Toast Banner -->
   <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 px-4 py-3 text-xs font-medium shadow-xl border border-white/10"></div>
@@ -381,7 +393,9 @@
           <span>Presentación de 6s y vista en grande</span>
         </div>
         <p class="text-zinc-700 dark:text-zinc-300">
-            pulsa <strong>Ver árbol</strong> para ver la imagen ampliada o la presentación. Disfruta del viaje
+          Al llegar a cada parada, la ruta continúa sin abrir automáticamente las fotografías. Cuando haya imágenes disponibles, pulsa <strong>Ver árbol</strong> para ver la imagen ampliada o la presentación. En las paradas con varias fotografías, se reproducen en presentación de <strong>6 segundos por foto</strong>.
+        </p>
+      </div>
     </aside>
   </main>
 
@@ -394,16 +408,21 @@
         <span>· Caudé, Teruel (Aragón, España)</span>
       </div>
       <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#2F5D50] dark:text-emerald-300">
-        Asociación de Vecinos de Caudé 2026
+        Asociación de Vecinos de Caudé
       </div>
     </div>
   </footer>
 
   <script>
+    /**
+     * RUTA DE LOS ARBOLICOS CAUDÉ (TERUEL, ARAGÓN, ESPAÑA)
+     * - Callejero fiel a Google Maps de Caudé (44396, Teruel) con las 28 paradas exactas.
+     * - Personaje "mañico" con cachirulo tradicional aragonés, chaleco y faja roja.
+     * - Carga automática en paralelo desde el repositorio (0.jpg .. 30.jpg, 13a.jpg, 26b.jpg).
+     * - Paradas múltiples (2 y 3 fotos) con presentación automática de 6 segundos por imagen.
+     */
     (function () {
       'use strict';
-
-      const INITIAL_HTML_SNAPSHOT = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 
       const ROUTE_STOPS = [
         { id: 0,  code: 'P00', name: 'Carretera de Caudé · Inicio Calle de la Iglesia', zone: 'Ctra. de Caudé · 0.jpg', expectedFiles: ['0.jpg'], x: 0.24, y: 0.90, note: 'Parada 0 en Carretera de Caudé a la altura del inicio de C/ de la Iglesia.' },
@@ -587,6 +606,7 @@
         lightboxStopId: null,
         lightboxSlideIdx: 0,
         lightboxSlideElapsed: 0,
+        lightboxOpenedForStop: {},
         walkerX: ROUTE_STOPS[0].x,
         walkerY: ROUTE_STOPS[0].y,
         walkerFacing: 1,
@@ -647,6 +667,12 @@
       const toggleMarkerBtn = document.getElementById('toggleMarkerBtn');
       const downloadLocalHtmlBtn = document.getElementById('downloadLocalHtmlBtn');
       const markerStatusText = document.getElementById('markerStatusText');
+      const backgroundMusic = document.getElementById('backgroundMusic');
+      const musicToggleBtn = document.getElementById('musicToggleBtn');
+      const musicToggleLabel = document.getElementById('musicToggleLabel');
+      const musicToggleIcon = document.getElementById('musicToggleIcon');
+      backgroundMusic.volume = 0.25;
+
       const recordBtn = document.getElementById('recordBtn');
       const recordBtnLabel = document.getElementById('recordBtnLabel');
       const recordDot = document.getElementById('recordDot');
@@ -768,19 +794,14 @@
       function openStopLightbox(stopId, initialSlideIdx = 0) {
         const stop = ROUTE_STOPS.find((s) => s.id === stopId);
         if (!stop) return;
-        const slots = getStopImagesArray(stopId);
-        const loadedSlides = slots.filter(Boolean);
+        const loadedSlides = getStopImagesArray(stopId).filter(Boolean);
         if (loadedSlides.length === 0) return;
-
-        let targetLoadedIdx = 0;
-        if (slots[initialSlideIdx]) {
-          targetLoadedIdx = slots.slice(0, initialSlideIdx + 1).filter(Boolean).length - 1;
-        }
 
         state.lightboxOpen = true;
         state.lightboxStopId = stopId;
-        state.lightboxSlideIdx = Math.max(0, Math.min(loadedSlides.length - 1, targetLoadedIdx));
+        state.lightboxSlideIdx = Math.max(0, Math.min(loadedSlides.length - 1, initialSlideIdx));
         state.lightboxSlideElapsed = 0;
+        state.lightboxOpenedForStop[stopId] = true;
 
         lightboxStopBadge.textContent = `PARADA ${String(stop.id).padStart(2, '0')} / ${ROUTE_STOPS.length - 1}`;
         lightboxStopTitle.textContent = 'Imagen del árbol';
@@ -971,7 +992,7 @@
 
           left.appendChild(badge);
           left.appendChild(info);
-          card.addEventListener('click', () => jumpToStop(idx));
+          card.addEventListener('click', () => jumpToStop(idx, false));
 
           const right = document.createElement('div');
           right.className = 'flex items-center gap-1.5 shrink-0';
@@ -984,7 +1005,7 @@
             const expectedName = (stop.expectedFiles && stop.expectedFiles[slotIndex]) || `Foto ${slotIndex + 1}`;
             const thumbBox = document.createElement('div');
             thumbBox.title = imgData
-              ? `Ver ${imgData.name} ampliada`
+              ? `Ver ${imgData.name} ampliada` 
               : `${expectedName} no disponible`;
             thumbBox.className = [
               'relative w-10 h-10 rounded-xl flex items-center justify-center overflow-hidden border transition text-[9.5px] font-mono font-bold',
@@ -1001,7 +1022,8 @@
               thumbBox.appendChild(img);
               thumbBox.addEventListener('click', (e) => {
                 e.stopPropagation();
-                jumpToStop(idx);
+                // Selecciona la parada y abre directamente la foto o presentación en grande.
+                jumpToStop(idx, false);
                 openStopLightbox(stop.id, slotIndex);
               });
             } else {
@@ -1068,7 +1090,7 @@
                 : item
                   ? 'border-[#2F5D50]'
                   : 'border-dashed border-zinc-400 dark:border-zinc-600',
-              item ? 'cursor-pointer' : ''
+              item ? '' : ''
             ].join(' ');
 
             if (item) {
@@ -1077,7 +1099,6 @@
               img.alt = `${stop.name} - Foto ${i + 1}`;
               img.className = 'w-full h-full object-cover';
               box.appendChild(img);
-              box.addEventListener('click', () => openStopLightbox(stop.id, i));
             } else {
               const sp = document.createElement('span');
               sp.className = 'font-mono text-[9.5px] font-bold text-zinc-400 text-center leading-tight';
@@ -1122,7 +1143,7 @@
         }
       }
 
-      function jumpToStop(index) {
+      function jumpToStop(index, openModalIfLoaded = false) {
         const clamped = Math.max(0, Math.min(ROUTE_STOPS.length - 1, index));
         if (state.lightboxOpen) {
           closeStopLightbox(false);
@@ -1133,10 +1154,12 @@
         state.phaseElapsed = 0;
         state.manualSlideIndex = null;
         state.lastSyncedMultiSlide = -1;
+        delete state.lightboxOpenedForStop[ROUTE_STOPS[clamped].id];
         state.walkerX = ROUTE_STOPS[clamped].x;
         state.walkerY = ROUTE_STOPS[clamped].y;
         renderStopsList();
         syncActiveStopSlotUI();
+
       }
 
       function getActiveSlideIndex() {
@@ -1460,7 +1483,7 @@
         ctx.fillStyle = isDark ? 'rgba(228, 228, 231, 0.72)' : 'rgba(24, 24, 27, 0.68)';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('RUTA DE LOS ARBOLICOS CAUDÉ · ASOCIACIÓN DE VECINOS DE CAUDÉ 2026', 14, canvasH - 10);
+        ctx.fillText('RUTA DE LOS ARBOLICOS CAUDÉ · ASOCIACIÓN DE VECINOS DE CAUDÉ', 14, canvasH - 10);
         ctx.restore();
       }
 
@@ -1869,6 +1892,7 @@
             state.lastSyncedMultiSlide = -1;
             renderStopsList();
             syncActiveStopSlotUI();
+
           }
         }
       }
@@ -1886,6 +1910,30 @@
         requestAnimationFrame(mainLoop);
       }
 
+      function updateMusicButton() {
+        const musicIsPlaying = !backgroundMusic.paused;
+        musicToggleLabel.textContent = musicIsPlaying ? 'Quitar sonido' : 'Activar sonido';
+        musicToggleIcon.textContent = musicIsPlaying ? '♫' : '♪';
+        musicToggleBtn.setAttribute('aria-pressed', musicIsPlaying ? 'true' : 'false');
+      }
+
+      musicToggleBtn.addEventListener('click', async () => {
+        if (!backgroundMusic.paused) {
+          backgroundMusic.pause();
+          updateMusicButton();
+          return;
+        }
+        try {
+          await backgroundMusic.play();
+          updateMusicButton();
+        } catch (err) {
+          showToast('No se pudo reproducir la música. Comprueba que musica.mpeg esté junto al index.html y que el archivo sea compatible.');
+          updateMusicButton();
+        }
+      });
+      backgroundMusic.addEventListener('play', updateMusicButton);
+      backgroundMusic.addEventListener('pause', updateMusicButton);
+
       function updatePlayPauseUI() {
         if (state.isPlaying) {
           playIcon.classList.add('hidden');
@@ -1900,28 +1948,30 @@
 
       playPauseBtn.addEventListener('click', () => {
         if (!state.isPlaying && state.currentStopIndex >= ROUTE_STOPS.length - 1 && state.phase === 'PAUSED' && state.phaseElapsed >= getEffectivePauseDuration(ROUTE_STOPS[state.currentStopIndex])) {
-          jumpToStop(0);
+          state.lightboxOpenedForStop = {};
+          jumpToStop(0, false);
         }
         state.isPlaying = !state.isPlaying;
         updatePlayPauseUI();
       });
 
       prevStopBtn.addEventListener('click', () => {
-        jumpToStop(Math.max(0, state.currentStopIndex - 1));
+        jumpToStop(Math.max(0, state.currentStopIndex - 1), false);
       });
 
       nextStopBtn.addEventListener('click', () => {
-        jumpToStop(Math.min(ROUTE_STOPS.length - 1, state.currentStopIndex + 1));
+        jumpToStop(Math.min(ROUTE_STOPS.length - 1, state.currentStopIndex + 1), false);
       });
 
       restartBtn.addEventListener('click', () => {
-        jumpToStop(0);
+        state.lightboxOpenedForStop = {};
+        jumpToStop(0, false);
         state.isPlaying = true;
         updatePlayPauseUI();
       });
 
       stopSelect.addEventListener('change', (e) => {
-        jumpToStop(parseInt(e.target.value, 10));
+        jumpToStop(parseInt(e.target.value, 10), false);
       });
 
       closeLightboxBtn.addEventListener('click', () => {
@@ -1996,7 +2046,6 @@
         } else {
           state.phase = 'WALKING';
           state.phaseElapsed = frac * getSegmentWalkDuration(state.currentStopIndex);
-          state.walkCycle = frac * Math.PI * 10;
           const polyPts = SEGMENT_STREET_PATHS[state.currentStopIndex];
           if (polyPts && polyPts.length >= 2) {
             const sample = samplePolyline(polyPts, frac);
@@ -2034,7 +2083,8 @@
       });
 
       downloadLocalHtmlBtn.addEventListener('click', () => {
-        const blob = new Blob([INITIAL_HTML_SNAPSHOT], { type: 'text/html;charset=utf-8' });
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -2063,7 +2113,7 @@
         for (let i = 0; i < ROUTE_STOPS.length; i++) {
           const sp = worldToScreen(ROUTE_STOPS[i].x, ROUTE_STOPS[i].y);
           if (Math.hypot(cx - sp.x, cy - sp.y) <= 18) {
-            jumpToStop(i);
+            jumpToStop(i, false);
             break;
           }
         }
@@ -2177,10 +2227,12 @@
         }
       });
 
+      // Boot
       resizeCanvas();
       renderStopsList();
       syncActiveStopSlotUI();
       updatePlayPauseUI();
+      updateMusicButton();
       requestAnimationFrame(mainLoop);
       preloadRepositoryImages();
     })();
