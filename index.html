@@ -402,15 +402,10 @@
   </footer>
 
   <script>
-    /**
-     * RUTA DE LOS ARBOLICOS CAUDÉ (TERUEL, ARAGÓN, ESPAÑA)
-     * - Callejero fiel a Google Maps de Caudé (44396, Teruel) con las 28 paradas exactas.
-     * - Personaje "mañico" con cachirulo tradicional aragonés, chaleco y faja roja.
-     * - Carga automática en paralelo desde el repositorio (0.jpg .. 30.jpg, 13a.jpg, 26b.jpg).
-     * - Paradas múltiples (2 y 3 fotos) con presentación automática de 6 segundos por imagen.
-     */
     (function () {
       'use strict';
+
+      const INITIAL_HTML_SNAPSHOT = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 
       const ROUTE_STOPS = [
         { id: 0,  code: 'P00', name: 'Carretera de Caudé · Inicio Calle de la Iglesia', zone: 'Ctra. de Caudé · 0.jpg', expectedFiles: ['0.jpg'], x: 0.24, y: 0.90, note: 'Parada 0 en Carretera de Caudé a la altura del inicio de C/ de la Iglesia.' },
@@ -594,7 +589,6 @@
         lightboxStopId: null,
         lightboxSlideIdx: 0,
         lightboxSlideElapsed: 0,
-        lightboxOpenedForStop: {},
         walkerX: ROUTE_STOPS[0].x,
         walkerY: ROUTE_STOPS[0].y,
         walkerFacing: 1,
@@ -776,14 +770,19 @@
       function openStopLightbox(stopId, initialSlideIdx = 0) {
         const stop = ROUTE_STOPS.find((s) => s.id === stopId);
         if (!stop) return;
-        const loadedSlides = getStopImagesArray(stopId).filter(Boolean);
+        const slots = getStopImagesArray(stopId);
+        const loadedSlides = slots.filter(Boolean);
         if (loadedSlides.length === 0) return;
+
+        let targetLoadedIdx = 0;
+        if (slots[initialSlideIdx]) {
+          targetLoadedIdx = slots.slice(0, initialSlideIdx + 1).filter(Boolean).length - 1;
+        }
 
         state.lightboxOpen = true;
         state.lightboxStopId = stopId;
-        state.lightboxSlideIdx = Math.max(0, Math.min(loadedSlides.length - 1, initialSlideIdx));
+        state.lightboxSlideIdx = Math.max(0, Math.min(loadedSlides.length - 1, targetLoadedIdx));
         state.lightboxSlideElapsed = 0;
-        state.lightboxOpenedForStop[stopId] = true;
 
         lightboxStopBadge.textContent = `PARADA ${String(stop.id).padStart(2, '0')} / ${ROUTE_STOPS.length - 1}`;
         lightboxStopTitle.textContent = 'Imagen del árbol';
@@ -974,7 +973,7 @@
 
           left.appendChild(badge);
           left.appendChild(info);
-          card.addEventListener('click', () => jumpToStop(idx, false));
+          card.addEventListener('click', () => jumpToStop(idx));
 
           const right = document.createElement('div');
           right.className = 'flex items-center gap-1.5 shrink-0';
@@ -987,7 +986,7 @@
             const expectedName = (stop.expectedFiles && stop.expectedFiles[slotIndex]) || `Foto ${slotIndex + 1}`;
             const thumbBox = document.createElement('div');
             thumbBox.title = imgData
-              ? `Ver ${imgData.name} ampliada` 
+              ? `Ver ${imgData.name} ampliada`
               : `${expectedName} no disponible`;
             thumbBox.className = [
               'relative w-10 h-10 rounded-xl flex items-center justify-center overflow-hidden border transition text-[9.5px] font-mono font-bold',
@@ -1004,8 +1003,7 @@
               thumbBox.appendChild(img);
               thumbBox.addEventListener('click', (e) => {
                 e.stopPropagation();
-                // Selecciona la parada y abre directamente la foto o presentación en grande.
-                jumpToStop(idx, false);
+                jumpToStop(idx);
                 openStopLightbox(stop.id, slotIndex);
               });
             } else {
@@ -1072,7 +1070,7 @@
                 : item
                   ? 'border-[#2F5D50]'
                   : 'border-dashed border-zinc-400 dark:border-zinc-600',
-              item ? '' : ''
+              item ? 'cursor-pointer' : ''
             ].join(' ');
 
             if (item) {
@@ -1081,6 +1079,7 @@
               img.alt = `${stop.name} - Foto ${i + 1}`;
               img.className = 'w-full h-full object-cover';
               box.appendChild(img);
+              box.addEventListener('click', () => openStopLightbox(stop.id, i));
             } else {
               const sp = document.createElement('span');
               sp.className = 'font-mono text-[9.5px] font-bold text-zinc-400 text-center leading-tight';
@@ -1125,7 +1124,7 @@
         }
       }
 
-      function jumpToStop(index, openModalIfLoaded = false) {
+      function jumpToStop(index) {
         const clamped = Math.max(0, Math.min(ROUTE_STOPS.length - 1, index));
         if (state.lightboxOpen) {
           closeStopLightbox(false);
@@ -1136,12 +1135,10 @@
         state.phaseElapsed = 0;
         state.manualSlideIndex = null;
         state.lastSyncedMultiSlide = -1;
-        delete state.lightboxOpenedForStop[ROUTE_STOPS[clamped].id];
         state.walkerX = ROUTE_STOPS[clamped].x;
         state.walkerY = ROUTE_STOPS[clamped].y;
         renderStopsList();
         syncActiveStopSlotUI();
-
       }
 
       function getActiveSlideIndex() {
@@ -1874,7 +1871,6 @@
             state.lastSyncedMultiSlide = -1;
             renderStopsList();
             syncActiveStopSlotUI();
-
           }
         }
       }
@@ -1906,30 +1902,28 @@
 
       playPauseBtn.addEventListener('click', () => {
         if (!state.isPlaying && state.currentStopIndex >= ROUTE_STOPS.length - 1 && state.phase === 'PAUSED' && state.phaseElapsed >= getEffectivePauseDuration(ROUTE_STOPS[state.currentStopIndex])) {
-          state.lightboxOpenedForStop = {};
-          jumpToStop(0, false);
+          jumpToStop(0);
         }
         state.isPlaying = !state.isPlaying;
         updatePlayPauseUI();
       });
 
       prevStopBtn.addEventListener('click', () => {
-        jumpToStop(Math.max(0, state.currentStopIndex - 1), false);
+        jumpToStop(Math.max(0, state.currentStopIndex - 1));
       });
 
       nextStopBtn.addEventListener('click', () => {
-        jumpToStop(Math.min(ROUTE_STOPS.length - 1, state.currentStopIndex + 1), false);
+        jumpToStop(Math.min(ROUTE_STOPS.length - 1, state.currentStopIndex + 1));
       });
 
       restartBtn.addEventListener('click', () => {
-        state.lightboxOpenedForStop = {};
-        jumpToStop(0, false);
+        jumpToStop(0);
         state.isPlaying = true;
         updatePlayPauseUI();
       });
 
       stopSelect.addEventListener('change', (e) => {
-        jumpToStop(parseInt(e.target.value, 10), false);
+        jumpToStop(parseInt(e.target.value, 10));
       });
 
       closeLightboxBtn.addEventListener('click', () => {
@@ -2004,6 +1998,7 @@
         } else {
           state.phase = 'WALKING';
           state.phaseElapsed = frac * getSegmentWalkDuration(state.currentStopIndex);
+          state.walkCycle = frac * Math.PI * 10;
           const polyPts = SEGMENT_STREET_PATHS[state.currentStopIndex];
           if (polyPts && polyPts.length >= 2) {
             const sample = samplePolyline(polyPts, frac);
@@ -2041,8 +2036,7 @@
       });
 
       downloadLocalHtmlBtn.addEventListener('click', () => {
-        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const blob = new Blob([INITIAL_HTML_SNAPSHOT], { type: 'text/html;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -2071,7 +2065,7 @@
         for (let i = 0; i < ROUTE_STOPS.length; i++) {
           const sp = worldToScreen(ROUTE_STOPS[i].x, ROUTE_STOPS[i].y);
           if (Math.hypot(cx - sp.x, cy - sp.y) <= 18) {
-            jumpToStop(i, false);
+            jumpToStop(i);
             break;
           }
         }
@@ -2185,7 +2179,6 @@
         }
       });
 
-      // Boot
       resizeCanvas();
       renderStopsList();
       syncActiveStopSlotUI();
