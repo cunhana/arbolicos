@@ -103,7 +103,7 @@
 
         <button id="musicToggleBtn" type="button" aria-pressed="false"
           class="px-3 py-2 rounded-xl text-xs font-semibold border border-[#2F5D50]/35 bg-[#2F5D50]/10 text-[#2F5D50] dark:text-emerald-300 hover:bg-[#2F5D50]/20 transition flex items-center gap-1.5 shadow-xs"
-          title="Activa o silencia la música ambiental del recorrido">
+          title="Apaga o vuelve a activar la música ambiental del recorrido">
           <span id="musicToggleIcon" aria-hidden="true">♪</span>
           <span id="musicToggleLabel">Quitar música</span>
         </button>
@@ -406,12 +406,9 @@
         Asociación de Vecinos de Caudé
       </div>
     </div>
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-3 text-center">
-      <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-500/75 dark:text-zinc-400/65">
-        Ana Maria da Cunha
-      </span>
-    </div>
-  </footer>
+    <div class="mt-2 border-t border-zinc-900/10 dark:border-zinc-100/10 pt-2 text-center text-[10px] tracking-widest text-zinc-500/15 dark:text-zinc-400/15">
+  Ana Maria da Cunha
+</div>  </footer>
 
   <script>
     /**
@@ -999,7 +996,6 @@
           const slotsArray = maxSlots > 1
             ? (Array.isArray(state.images[stop.id]) ? state.images[stop.id] : Array(maxSlots).fill(null))
             : [state.images[stop.id] || null];
-
           slotsArray.forEach((imgData, slotIndex) => {
             const expectedName = (stop.expectedFiles && stop.expectedFiles[slotIndex]) || `Foto ${slotIndex + 1}`;
             const thumbBox = document.createElement('div');
@@ -1911,15 +1907,18 @@
         musicToggleLabel.textContent = musicIsPlaying ? 'Quitar música' : 'Poner música';
         musicToggleIcon.textContent = musicIsPlaying ? '♫' : '♪';
         musicToggleBtn.setAttribute('aria-pressed', musicIsPlaying ? 'true' : 'false');
-        musicToggleBtn.title = musicIsPlaying ? 'Apaga la música ambiental' : 'Vuelve a poner la música ambiental';
+        musicToggleBtn.title = musicIsPlaying
+          ? 'Apaga la música ambiental'
+          : 'Vuelve a activar la música ambiental';
       }
 
       async function startBackgroundMusic() {
         try {
+          // Intento de reproducción inmediata al cargar la página.
           await backgroundMusic.play();
         } catch (err) {
-          // El navegador puede bloquear la reproducción automática con sonido.
-          // Se volverá a intentar con la primera interacción del visitante.
+          // Algunos navegadores bloquean el autoplay con sonido.
+          // Se reintenta en la primera interacción del visitante.
         }
         updateMusicButton();
       }
@@ -1933,17 +1932,15 @@
         try {
           await backgroundMusic.play();
         } catch (err) {
-          showToast('No se pudo reproducir la música. Comprueba que musica.mpeg esté junto al archivo HTML.');
+          showToast('El navegador ha bloqueado la reproducción. Comprueba también que musica.mpeg esté en la raíz del sitio.');
         }
         updateMusicButton();
       });
 
-      // Si el navegador bloquea el autoplay, iniciar la música con la primera
-      // interacción en cualquier parte de la página.
       function resumeMusicAfterFirstInteraction(event) {
         if (event.target && event.target.closest && event.target.closest('#musicToggleBtn')) return;
         if (backgroundMusic.paused) {
-          backgroundMusic.play().then(updateMusicButton).catch(() => updateMusicButton());
+          backgroundMusic.play().then(updateMusicButton).catch(updateMusicButton);
         }
         document.removeEventListener('pointerdown', resumeMusicAfterFirstInteraction, true);
         document.removeEventListener('keydown', resumeMusicAfterFirstInteraction, true);
@@ -1954,7 +1951,7 @@
       backgroundMusic.addEventListener('play', updateMusicButton);
       backgroundMusic.addEventListener('pause', updateMusicButton);
 
-            function updatePlayPauseUI() {
+      function updatePlayPauseUI() {
         if (state.isPlaying) {
           playIcon.classList.add('hidden');
           pauseIcon.classList.remove('hidden');
@@ -2101,6 +2098,8 @@
         state.showEditMarkers = !state.showEditMarkers;
         markerStatusText.textContent = state.showEditMarkers ? 'ON' : 'OFF';
       });
+
+
 
       canvas.addEventListener('click', (e) => {
         const rect = canvas.getBoundingClientRect();
