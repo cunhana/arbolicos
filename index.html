@@ -119,7 +119,7 @@
   </header>
 
   <!-- Música ambiental: coloca musica.mpeg en la raíz del repositorio -->
-  <audio id="backgroundMusic" loop preload="auto" autoplay>
+  <audio id="backgroundMusic" loop preload="auto" autoplay muted>
     <source src="musica.mpeg" type="audio/mpeg" />
   </audio>
 
@@ -1903,53 +1903,72 @@
       }
 
       function updateMusicButton() {
-        const musicIsPlaying = !backgroundMusic.paused;
-        musicToggleLabel.textContent = musicIsPlaying ? 'Quitar música' : 'Poner música';
+        const musicIsPlaying = !backgroundMusic.paused && !backgroundMusic.muted;
+        musicToggleLabel.textContent = musicIsPlaying ? 'Quitar música' : 'Activar música';
         musicToggleIcon.textContent = musicIsPlaying ? '♫' : '♪';
         musicToggleBtn.setAttribute('aria-pressed', musicIsPlaying ? 'true' : 'false');
         musicToggleBtn.title = musicIsPlaying
           ? 'Apaga la música ambiental'
-          : 'Vuelve a activar la música ambiental';
+          : 'Activa la música ambiental';
       }
 
+      // Los navegadores suelen bloquear el autoplay con sonido.
+      // Primero se intenta iniciar en silencio y se activa el sonido
+      // en cuanto el visitante toca, hace clic o pulsa una tecla.
       async function startBackgroundMusic() {
+        backgroundMusic.muted = true;
         try {
-          // Intento de reproducción inmediata al cargar la página.
           await backgroundMusic.play();
         } catch (err) {
-          // Algunos navegadores bloquean el autoplay con sonido.
-          // Se reintenta en la primera interacción del visitante.
+          // Si también se bloquea el autoplay silencioso, se reintentará
+          // directamente desde el primer gesto del visitante.
         }
         updateMusicButton();
       }
 
+      async function enableMusicFromGesture(event) {
+        if (event && event.target && event.target.closest &&
+            event.target.closest('#musicToggleBtn')) return;
+
+        try {
+          backgroundMusic.muted = false;
+          backgroundMusic.volume = 0.25;
+          await backgroundMusic.play();
+        } catch (err) {
+          // El botón de música seguirá disponible como alternativa.
+        }
+        updateMusicButton();
+
+        if (!backgroundMusic.paused && !backgroundMusic.muted) {
+          document.removeEventListener('pointerdown', enableMusicFromGesture, true);
+          document.removeEventListener('touchstart', enableMusicFromGesture, true);
+          document.removeEventListener('keydown', enableMusicFromGesture, true);
+        }
+      }
+
       musicToggleBtn.addEventListener('click', async () => {
-        if (!backgroundMusic.paused) {
+        if (!backgroundMusic.paused && !backgroundMusic.muted) {
           backgroundMusic.pause();
           updateMusicButton();
           return;
         }
         try {
+          backgroundMusic.muted = false;
+          backgroundMusic.volume = 0.25;
           await backgroundMusic.play();
         } catch (err) {
-          showToast('El navegador ha bloqueado la reproducción. Comprueba también que musica.mpeg esté en la raíz del sitio.');
+          showToast('No se pudo reproducir la música. Comprueba que el archivo musica.mpeg esté en la raíz del sitio y que se pueda abrir.');
         }
         updateMusicButton();
       });
 
-      function resumeMusicAfterFirstInteraction(event) {
-        if (event.target && event.target.closest && event.target.closest('#musicToggleBtn')) return;
-        if (backgroundMusic.paused) {
-          backgroundMusic.play().then(updateMusicButton).catch(updateMusicButton);
-        }
-        document.removeEventListener('pointerdown', resumeMusicAfterFirstInteraction, true);
-        document.removeEventListener('keydown', resumeMusicAfterFirstInteraction, true);
-      }
-      document.addEventListener('pointerdown', resumeMusicAfterFirstInteraction, true);
-      document.addEventListener('keydown', resumeMusicAfterFirstInteraction, true);
+      document.addEventListener('pointerdown', enableMusicFromGesture, true);
+      document.addEventListener('touchstart', enableMusicFromGesture, true);
+      document.addEventListener('keydown', enableMusicFromGesture, true);
 
       backgroundMusic.addEventListener('play', updateMusicButton);
       backgroundMusic.addEventListener('pause', updateMusicButton);
+      backgroundMusic.addEventListener('volumechange', updateMusicButton);
 
       function updatePlayPauseUI() {
         if (state.isPlaying) {
