@@ -105,7 +105,7 @@
           class="px-3 py-2 rounded-xl text-xs font-semibold border border-[#2F5D50]/35 bg-[#2F5D50]/10 text-[#2F5D50] dark:text-emerald-300 hover:bg-[#2F5D50]/20 transition flex items-center gap-1.5 shadow-xs"
           title="Activa o silencia la música ambiental del recorrido">
           <span id="musicToggleIcon" aria-hidden="true">♪</span>
-          <span id="musicToggleLabel">Activar sonido</span>
+          <span id="musicToggleLabel">Quitar música</span>
         </button>
 
         <button id="recordBtn" type="button"
@@ -119,12 +119,9 @@
   </header>
 
   <!-- Música ambiental: coloca musica.mpeg en la raíz del repositorio -->
-<audio id="backgroundMusic" loop preload="auto" autoplay>
-  <source src="musica.mpeg" type="audio/mpeg" />
-</audio>
-
-<!-- Botón para quitar o poner la música -->
-<button id="musicToggle">🔊 Quitar música</button>
+  <audio id="backgroundMusic" loop preload="auto" autoplay>
+    <source src="musica.mpeg" type="audio/mpeg" />
+  </audio>
 
   <!-- Toast Banner -->
   <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 px-4 py-3 text-xs font-medium shadow-xl border border-white/10"></div>
@@ -409,6 +406,11 @@
         Asociación de Vecinos de Caudé
       </div>
     </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-3 text-center">
+      <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-500/75 dark:text-zinc-400/65">
+        Ana Maria da Cunha
+      </span>
+    </div>
   </footer>
 
   <script>
@@ -663,7 +665,6 @@
       const exportManifestBtn = document.getElementById('exportManifestBtn');
 
       const toggleMarkerBtn = document.getElementById('toggleMarkerBtn');
-      const downloadLocalHtmlBtn = document.getElementById('downloadLocalHtmlBtn');
       const markerStatusText = document.getElementById('markerStatusText');
       const backgroundMusic = document.getElementById('backgroundMusic');
       const musicToggleBtn = document.getElementById('musicToggleBtn');
@@ -1907,9 +1908,20 @@
 
       function updateMusicButton() {
         const musicIsPlaying = !backgroundMusic.paused;
-        musicToggleLabel.textContent = musicIsPlaying ? 'Quitar sonido' : 'Activar sonido';
+        musicToggleLabel.textContent = musicIsPlaying ? 'Quitar música' : 'Poner música';
         musicToggleIcon.textContent = musicIsPlaying ? '♫' : '♪';
         musicToggleBtn.setAttribute('aria-pressed', musicIsPlaying ? 'true' : 'false');
+        musicToggleBtn.title = musicIsPlaying ? 'Apaga la música ambiental' : 'Vuelve a poner la música ambiental';
+      }
+
+      async function startBackgroundMusic() {
+        try {
+          await backgroundMusic.play();
+        } catch (err) {
+          // El navegador puede bloquear la reproducción automática con sonido.
+          // Se volverá a intentar con la primera interacción del visitante.
+        }
+        updateMusicButton();
       }
 
       musicToggleBtn.addEventListener('click', async () => {
@@ -1920,16 +1932,29 @@
         }
         try {
           await backgroundMusic.play();
-          updateMusicButton();
         } catch (err) {
-          showToast('No se pudo reproducir la música. Comprueba que musica.mpeg esté junto al index.html y que el archivo sea compatible.');
-          updateMusicButton();
+          showToast('No se pudo reproducir la música. Comprueba que musica.mpeg esté junto al archivo HTML.');
         }
+        updateMusicButton();
       });
+
+      // Si el navegador bloquea el autoplay, iniciar la música con la primera
+      // interacción en cualquier parte de la página.
+      function resumeMusicAfterFirstInteraction(event) {
+        if (event.target && event.target.closest && event.target.closest('#musicToggleBtn')) return;
+        if (backgroundMusic.paused) {
+          backgroundMusic.play().then(updateMusicButton).catch(() => updateMusicButton());
+        }
+        document.removeEventListener('pointerdown', resumeMusicAfterFirstInteraction, true);
+        document.removeEventListener('keydown', resumeMusicAfterFirstInteraction, true);
+      }
+      document.addEventListener('pointerdown', resumeMusicAfterFirstInteraction, true);
+      document.addEventListener('keydown', resumeMusicAfterFirstInteraction, true);
+
       backgroundMusic.addEventListener('play', updateMusicButton);
       backgroundMusic.addEventListener('pause', updateMusicButton);
 
-      function updatePlayPauseUI() {
+            function updatePlayPauseUI() {
         if (state.isPlaying) {
           playIcon.classList.add('hidden');
           pauseIcon.classList.remove('hidden');
@@ -2077,20 +2102,6 @@
         markerStatusText.textContent = state.showEditMarkers ? 'ON' : 'OFF';
       });
 
-      downloadLocalHtmlBtn.addEventListener('click', () => {
-        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'ruta-arbolicos-caude-local.html';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
-        showToast('Archivo "ruta-arbolicos-caude-local.html" descargado.');
-      });
-
       canvas.addEventListener('click', (e) => {
         const rect = canvas.getBoundingClientRect();
         const cx = e.clientX - rect.left;
@@ -2228,6 +2239,7 @@
       syncActiveStopSlotUI();
       updatePlayPauseUI();
       updateMusicButton();
+      startBackgroundMusic();
       requestAnimationFrame(mainLoop);
       preloadRepositoryImages();
     })();
