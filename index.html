@@ -119,9 +119,12 @@
   </header>
 
   <!-- Música ambiental: coloca musica.mpeg en la raíz del repositorio -->
-  <audio id="backgroundMusic" loop preload="none">
-    <source src="musica.mpeg" type="audio/mpeg" />
-  </audio>
+<audio id="backgroundMusic" loop preload="auto" autoplay>
+  <source src="musica.mpeg" type="audio/mpeg" />
+</audio>
+
+<!-- Botón para quitar o poner la música -->
+<button id="musicToggle">🔊 Quitar música</button>
 
   <!-- Toast Banner -->
   <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 px-4 py-3 text-xs font-medium shadow-xl border border-white/10"></div>
