@@ -16,6 +16,11 @@
       --olive: #2F5D50;
       --amber: #D9822B;
     }
+    html, body {
+      width: 100%;
+      min-width: 320px;
+      overflow-x: hidden;
+    }
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: var(--bg-paper);
@@ -62,6 +67,13 @@
       border: 2px solid #FFFFFF;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
       cursor: pointer;
+    }
+
+    @media (max-width: 480px) {
+      #activeStopThumbBox { width: 5.5rem; height: 5.5rem; }
+      #activeStopMultiBox > div { width: 3.75rem; height: 3.75rem; }
+      #canvasContainer { min-height: 300px; }
+      #stopsListContainer { min-width: 0; }
     }
   </style>
 </head>
@@ -712,15 +724,30 @@
         return Math.max(1.15, Math.min(4.2, len * 8.5));
       }
 
-      function tryLoadImage(url) {
+      // Carga una imagen con un límite de espera para que una petición fallida
+      // no deje bloqueada la carga del resto de fotografías.
+      function tryLoadImage(url, timeoutMs = 15000) {
         return new Promise((resolve) => {
           const img = new Image();
-          img.onload = () => resolve(img);
-          img.onerror = () => resolve(null);
+          let settled = false;
+          const finish = (result) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timeoutId);
+            img.onload = null;
+            img.onerror = null;
+            resolve(result);
+          };
+          const timeoutId = setTimeout(() => finish(null), timeoutMs);
+          img.onload = () => finish(img);
+          img.onerror = () => finish(null);
+          img.decoding = 'async';
           img.src = url;
         });
       }
 
+      // GitHub Pages distingue mayúsculas y minúsculas en los nombres.
+      // Probamos combinaciones de nombre y extensión sin duplicar intentos.
       function buildFilenameCandidates(expectedName) {
         const dotIdx = expectedName.lastIndexOf('.');
         const base = dotIdx >= 0 ? expectedName.slice(0, dotIdx) : expectedName;
@@ -728,53 +755,94 @@
         const candidates = [
           expectedName,
           `${base}.${ext.toLowerCase()}`,
-          `${base}.${ext.toUpperCase()}`
+          `${base}.${ext.toUpperCase()}`,
+          `${base.toLowerCase()}.${ext.toLowerCase()}`,
+          `${base.toLowerCase()}.${ext.toUpperCase()}`,
+          `${base.toUpperCase()}.${ext.toLowerCase()}`,
+          `${base.toUpperCase()}.${ext.toUpperCase()}`
         ];
-        if (base.toLowerCase() !== base) {
-          candidates.push(`${base.toLowerCase()}.${ext.toLowerCase()}`);
-        }
         return [...new Set(candidates)];
+      }
+
+      function getRepositoryImageUrl(filename) {
+        // Resuelve siempre desde la carpeta donde está alojada esta página,
+        // también cuando GitHub Pages publica el proyecto bajo /arbolicos/.
+        const pageDirectory = new URL('.', window.location.href);
+        return new URL(encodeURIComponent(filename), pageDirectory).href;
+      }
+
+      let imageUiRefreshPending = false;
+      function scheduleImageUiRefresh() {
+        if (imageUiRefreshPending) return;
+        imageUiRefreshPending = true;
+        requestAnimationFrame(() => {
+          imageUiRefreshPending = false;
+          renderStopsList();
+          syncActiveStopSlotUI();
+        });
       }
 
       async function preloadRepositoryImages() {
         let loadedCount = 0;
-        const tasks = [];
+        let failedCount = 0;
+        const jobs = [];
 
+        // Prepara primero los espacios de las paradas con varias fotografías.
         ROUTE_STOPS.forEach((stop) => {
           const maxSlots = getStopMaxSlots(stop.id);
           if (maxSlots > 1 && !Array.isArray(state.images[stop.id])) {
             state.images[stop.id] = Array(maxSlots).fill(null);
           }
-
           (stop.expectedFiles || []).forEach((expectedName, slotIdx) => {
-            tasks.push((async () => {
-              const candidates = buildFilenameCandidates(expectedName);
-              for (const candidate of candidates) {
-                const url = `./${encodeURIComponent(candidate)}`;
-                const imgEl = await tryLoadImage(url);
-                if (imgEl) {
-                  const record = { url, name: candidate, imgEl };
-                  if (maxSlots > 1) {
-                    state.images[stop.id][slotIdx] = record;
-                  } else {
-                    state.images[stop.id] = record;
-                  }
-                  loadedCount++;
-                  return;
-                }
-              }
-            })());
+            jobs.push({ stop, maxSlots, expectedName, slotIdx });
           });
         });
 
-        await Promise.all(tasks);
+        // En móviles no lanzamos todas las descargas a la vez.
+        // Cuatro tareas simultáneas reducen picos de memoria y conexiones.
+        let nextJob = 0;
+        const workerCount = Math.min(4, jobs.length);
+
+        async function worker() {
+          while (nextJob < jobs.length) {
+            const job = jobs[nextJob++];
+            let loadedRecord = null;
+
+            for (const candidate of buildFilenameCandidates(job.expectedName)) {
+              const url = getRepositoryImageUrl(candidate);
+              const imgEl = await tryLoadImage(url);
+              if (imgEl) {
+                loadedRecord = { url, name: candidate, imgEl };
+                break;
+              }
+            }
+
+            if (loadedRecord) {
+              if (job.maxSlots > 1) {
+                state.images[job.stop.id][job.slotIdx] = loadedRecord;
+              } else {
+                state.images[job.stop.id] = loadedRecord;
+              }
+              loadedCount++;
+              // La fotografía aparece en cuanto termina su descarga,
+              // sin esperar a que finalicen todas las demás.
+              scheduleImageUiRefresh();
+            } else {
+              failedCount++;
+            }
+          }
+        }
+
+        await Promise.all(Array.from({ length: workerCount }, () => worker()));
         renderStopsList();
         syncActiveStopSlotUI();
 
         if (loadedCount === 0) {
-          showToast('No se encontraron imágenes en la carpeta del repositorio (0.jpg–30.jpg).', 5000);
+          showToast('No se ha podido cargar ninguna fotografía. Comprueba que los archivos JPG estén en la misma carpeta que index.html y que sus nombres coincidan.', 7000);
+        } else if (failedCount > 0) {
+          showToast(`${loadedCount} fotografía(s) cargadas. ${failedCount} archivo(s) no encontrados; revisa sus nombres en GitHub.`, 6000);
         } else {
-          showToast(`${loadedCount} fotografía(s) cargadas automáticamente.`, 3000);
+          showToast(`${loadedCount} fotografía(s) cargadas correctamente.`, 3500);
         }
       }
 
@@ -1001,9 +1069,11 @@
 
             if (imgData) {
               const img = document.createElement('img');
-              img.src = imgData.url;
               img.alt = `${stop.name} (${expectedName})`;
               img.className = 'w-full h-full object-cover';
+              img.loading = 'lazy';
+              img.decoding = 'async';
+              img.src = imgData.url;
               thumbBox.appendChild(img);
               thumbBox.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -1078,9 +1148,11 @@
 
             if (item) {
               const img = document.createElement('img');
-              img.src = item.url;
               img.alt = `${stop.name} - Foto ${i + 1}`;
               img.className = 'w-full h-full object-cover';
+              img.loading = 'lazy';
+              img.decoding = 'async';
+              img.src = item.url;
               box.appendChild(img);
             } else {
               const sp = document.createElement('span');
@@ -1110,6 +1182,7 @@
           const imgData = state.images[stop.id];
           const expSingle = (stop.expectedFiles && stop.expectedFiles[0]) || `#${numStr}`;
           if (imgData && !Array.isArray(imgData)) {
+            activeStopThumbImg.decoding = 'async';
             activeStopThumbImg.src = imgData.url;
             activeStopThumbImg.classList.remove('hidden');
             activeStopThumbPlaceholder.classList.add('hidden');
