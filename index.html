@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#F7F4EE" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="description" content="Recorrido interactivo de los Arbolicos de Caudé, Teruel. Explora sus 28 paradas y fotografías." />
+  <meta name="description" content="Recorrido interactivo de los Arbolicos de Caudé, Teruel. Explora sus paradas y fotografías." />
   <title>Ruta de los Arbolicos Caudé — Asociación de Vecinos Caudé 2026</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -184,7 +184,7 @@
               Caudé · Teruel · Aragón
             </span>
             <span class="font-mono text-[11px] text-zinc-500 dark:text-zinc-400 hidden sm:inline">
-              28 Paradas (0.jpg → 30.jpg) · Asociación de Vecinos de Caudé
+              29 Paradas (0.jpg → 30.jpg) · Asociación de Vecinos de Caudé
             </span>
           </div>
           <h1 class="font-serif text-lg sm:text-xl md:text-2xl font-bold tracking-tight truncate">
@@ -222,7 +222,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <span id="lightboxStopBadge" class="font-mono text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#C84B31] text-white">
-              PARADA 00 / 27
+              PARADA 00 / 28
             </span>
             <span id="lightboxSlideBadge" class="hidden font-mono text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#D9822B]/20 text-[#9A5512] dark:text-amber-300">
               DIAPOSITIVA 1 / 3 · 6.0s
@@ -287,7 +287,7 @@
                 EN PARADA
               </span>
               <span id="hudStopCounter" class="font-mono text-xs font-semibold text-zinc-600 dark:text-zinc-300">
-                Parada 0 / 27
+                Parada 0 / 28
               </span>
             </div>
             <h2 id="hudStopTitle" class="font-serif text-base sm:text-lg font-bold leading-snug mt-0.5 truncate">
@@ -361,10 +361,10 @@
       <div class="rounded-3xl border border-zinc-900/15 dark:border-zinc-100/15 bg-white/85 dark:bg-zinc-900/85 backdrop-blur-sm p-4 shadow-sm flex flex-col gap-3.5">
         <div class="flex flex-col gap-1.5">
           <div class="flex items-center justify-between text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
-            <span>LÍNEA DE TIEMPO DE LA RUTA (28 PARADAS · 0.JPG A 30.JPG)</span>
+            <span>LÍNEA DE TIEMPO DE LA RUTA (29 PARADAS · 0.JPG A 30.JPG)</span>
             <span id="timelinePercent">0%</span>
           </div>
-          <input id="timelineSlider" type="range" min="0" max="27" step="0.01" value="0" class="w-full editorial-slider" aria-label="Desplazar línea de tiempo de la ruta" />
+          <input id="timelineSlider" type="range" min="0" max="28" step="0.01" value="0" class="w-full editorial-slider" aria-label="Desplazar línea de tiempo de la ruta" />
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -434,12 +434,12 @@
       </div>
     </section>
 
-    <!-- Right Column (3 cols): All 28 Stops Checklist -->
+    <!-- Right Column (3 cols): All 29 Stops Checklist -->
     <aside class="lg:col-span-3 min-w-0 flex flex-col gap-3">
       <div class="rounded-3xl border border-zinc-900/15 dark:border-zinc-100/15 bg-white/85 dark:bg-zinc-900/85 backdrop-blur-sm p-4 shadow-sm flex flex-col">
         <div class="flex items-center justify-between gap-2 pb-3 border-b border-zinc-900/10 dark:border-zinc-100/10">
           <div>
-            <h3 class="font-serif text-lg font-bold">Itinerario de 28 Paradas</h3>
+            <h3 class="font-serif text-lg font-bold">Itinerario de 29 Paradas</h3>
             <p class="text-xs text-zinc-500 dark:text-zinc-400">
               Fotografías cargadas automáticamente desde el repositorio. Pulsa cualquier parada para verla.
             </p>
@@ -454,7 +454,7 @@
         <div class="flex items-center justify-between gap-2 py-2.5 text-xs">
           <div class="flex items-center gap-1.5">
             <button id="filterAllBtn" type="button" class="px-2.5 py-1 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-semibold">
-              Todas (28)
+              Todas (29)
             </button>
             <button id="filterMissingBtn" type="button" class="px-2.5 py-1 rounded-lg border border-zinc-900/15 dark:border-zinc-100/15 hover:bg-zinc-100 dark:hover:bg-zinc-800 font-medium">
               Pendientes
@@ -503,6 +503,9 @@
     (function () {
       'use strict';
 
+      // Coordenadas de referencia de la nueva parada en Calle el Vallado: 40.410504, -1.191173
+      const VALLADO_GPS = { lat: 40.410504, lon: -1.191173 };
+
       const ROUTE_STOPS = [
         { id: 0,  code: 'P00', name: 'Carretera de Caudé · Inicio Calle de la Iglesia', zone: 'Ctra. de Caudé · 0.jpg', expectedFiles: ['0.jpg'], x: 0.24, y: 0.90, note: 'Parada 0 en Carretera de Caudé a la altura del inicio de C/ de la Iglesia.' },
         { id: 1,  code: 'P01', name: 'Plaza Abadías nº 8 (Inicio)', zone: 'Plaza Abadías · Presentación 3 fotos (6s c/u)', expectedFiles: ['1.jpg', '2.jpg', '3.jpg'], maxPhotos: 3, x: 0.34, y: 0.56, note: 'Parada con 3 imágenes: 1.jpg, 2.jpg y 3.jpg (presentación 6s cada una).' },
@@ -520,18 +523,19 @@
         { id: 13, code: 'P13', name: 'Calle el Terrero nº 12', zone: 'C/ el Terrero · Conexión desde C/ el Mesón', expectedFiles: ['16.jpg'], x: 0.61, y: 0.25, note: 'Continúa desde C/ el Mesón hacia Calle el Terrero nº 12 (imagen 16.jpg).' },
         { id: 14, code: 'P14', name: 'Cuesta San Antonio nº 1', zone: 'Entorno Plaza San Antonio · Salida Cta. San Antonio', expectedFiles: ['17.jpg'], x: 0.56, y: 0.51, note: 'En el entorno de Plaza San Antonio, inicio Cuesta San Antonio nº 1 (imagen 17.jpg).' },
         { id: 15, code: 'P15', name: 'Cuesta San Antonio nº 4', zone: 'Entorno Plaza San Antonio · Cta. San Antonio', expectedFiles: ['19.jpg'], x: 0.56, y: 0.56, note: 'En el entorno de Plaza San Antonio, Cuesta San Antonio nº 4 (imagen 19.jpg).' },
-        { id: 16, code: 'P16', name: 'Calle los Parrales nº 2', zone: 'Entorno Plaza San Antonio · Boca C/ los Parrales', expectedFiles: ['18.jpg'], x: 0.51, y: 0.52, note: 'En el entorno de Plaza San Antonio, boca de Calle los Parrales nº 2 (imagen 18.jpg).' },
-        { id: 17, code: 'P17', name: 'Calle Clavel nº 8', zone: 'C/ Clavel · Sector Noreste', expectedFiles: ['20.jpg'], x: 0.94, y: 0.27, note: 'Subida hacia Calle Clavel nº 8 (imagen 20.jpg).' },
-        { id: 18, code: 'P18', name: 'Calle la Cuesta nº 26', zone: 'C/ la Cuesta · Tramo Este', expectedFiles: ['21.jpg'], x: 0.81, y: 0.62, note: 'Calle la Cuesta nº 26 (imagen 21.jpg).' },
-        { id: 19, code: 'P19', name: 'Calle la Cuesta nº 20', zone: 'C/ la Cuesta · Tramo Central', expectedFiles: ['22.jpg'], x: 0.71, y: 0.60, note: 'Descenso por Calle la Cuesta nº 20 (imagen 22.jpg).' },
-        { id: 20, code: 'P20', name: 'Calle la Cuesta nº 15', zone: 'C/ la Cuesta · Hacia Pza. San Antonio', expectedFiles: ['23.jpg'], x: 0.62, y: 0.54, note: 'Calle la Cuesta nº 15 (imagen 23.jpg).' },
-        { id: 21, code: 'P21', name: 'Travesía la Cuesta nº 6', zone: 'Tr.ª la Cuesta · Presentación 2 fotos (6s c/u)', expectedFiles: ['24.jpg', '25.jpg'], maxPhotos: 2, x: 0.60, y: 0.66, note: 'Travesía la Cuesta nº 6 con 2 imágenes: 24.jpg y 25.jpg (6s cada una).' },
-        { id: 22, code: 'P22', name: 'Cuesta San Antonio nº 3', zone: 'Cta. San Antonio · Giro rápido', expectedFiles: ['26b.jpg'], x: 0.56, y: 0.58, note: 'Giro un momento a Cuesta San Antonio nº 3 (imagen 26b.jpg).' },
-        { id: 23, code: 'P23', name: 'Cuesta San Antonio nº 7', zone: 'Cta. San Antonio · Tramo Alto', expectedFiles: ['26.jpg'], x: 0.54, y: 0.70, note: 'Subida por Cuesta San Antonio hasta el nº 7 (imagen 26.jpg).' },
-        { id: 24, code: 'P24', name: 'Calle Nueva nº 9', zone: 'C/ Nueva · Tramo Sur', expectedFiles: ['27.jpg'], x: 0.49, y: 0.88, note: 'Calle Nueva nº 9 (imagen 27.jpg).' },
-        { id: 25, code: 'P25', name: 'Calle Nueva nº 1', zone: 'C/ Nueva · Vuelta hacia Fuente Verde', expectedFiles: ['28.jpg'], x: 0.41, y: 0.75, note: 'Vuelta en la misma Calle Nueva hacia el nº 1 (imagen 28.jpg).' },
-        { id: 26, code: 'P26', name: 'Calle los Parrales (enfrente Fuente Verde)', zone: 'C/ los Parrales · Fuente Verde', expectedFiles: ['29.jpg'], x: 0.41, y: 0.64, note: 'Bajada a Calle los Parrales, enfrente de Fuente Verde (imagen 29.jpg).' },
-        { id: 27, code: 'P27', name: 'Plaza Abadías nº 8 (Final de Ruta)', zone: 'Plaza Abadías · Cierre de Ruta', expectedFiles: ['30.jpg'], x: 0.34, y: 0.56, note: 'Regreso final a Plaza Abadías nº 8 (imagen 30.jpg).' }
+        { id: 16, code: 'P16', name: 'Calle los Parrales nº 2', zone: 'Entorno Plaza San Antonio · Boca C/ los Parrales', expectedFiles: ['18.jpg'], x: 0.51, y: 0.52, note: 'En el entorno de Plaza San Antonio, boca de Calle los Parrales nº 2 (imagen 18.jpg). Sube después por Calle el Vallado.' },
+        { id: 17, code: 'P17', name: 'Calle el Vallado (40.410504, -1.191173)', zone: 'C/ el Vallado · Paralela a C/ la Cuesta · 19a.jpg', expectedFiles: ['19a.jpg'], x: 0.78, y: 0.44, note: `Subida por Calle el Vallado, paralela a Calle la Cuesta, en ${VALLADO_GPS.lat}, ${VALLADO_GPS.lon} (imagen 19a.jpg).` },
+        { id: 18, code: 'P18', name: 'Calle Clavel nº 8', zone: 'C/ Clavel · Sector Noreste', expectedFiles: ['20.jpg'], x: 0.94, y: 0.27, note: 'Subida hacia Calle Clavel nº 8 (imagen 20.jpg).' },
+        { id: 19, code: 'P19', name: 'Calle la Cuesta nº 26', zone: 'C/ la Cuesta · Tramo Este', expectedFiles: ['21.jpg'], x: 0.81, y: 0.62, note: 'Calle la Cuesta nº 26 (imagen 21.jpg).' },
+        { id: 20, code: 'P20', name: 'Calle la Cuesta nº 20', zone: 'C/ la Cuesta · Tramo Central', expectedFiles: ['22.jpg'], x: 0.71, y: 0.60, note: 'Descenso por Calle la Cuesta nº 20 (imagen 22.jpg).' },
+        { id: 21, code: 'P21', name: 'Calle la Cuesta nº 15', zone: 'C/ la Cuesta · Hacia Pza. San Antonio', expectedFiles: ['23.jpg'], x: 0.62, y: 0.54, note: 'Calle la Cuesta nº 15 (imagen 23.jpg).' },
+        { id: 22, code: 'P22', name: 'Travesía la Cuesta nº 6', zone: 'Tr.ª la Cuesta · Presentación 2 fotos (6s c/u)', expectedFiles: ['24.jpg', '25.jpg'], maxPhotos: 2, x: 0.60, y: 0.66, note: 'Travesía la Cuesta nº 6 con 2 imágenes: 24.jpg y 25.jpg (6s cada una).' },
+        { id: 23, code: 'P23', name: 'Cuesta San Antonio nº 3', zone: 'Cta. San Antonio · Giro rápido', expectedFiles: ['26b.jpg'], x: 0.56, y: 0.58, note: 'Giro un momento a Cuesta San Antonio nº 3 (imagen 26b.jpg).' },
+        { id: 24, code: 'P24', name: 'Cuesta San Antonio nº 7', zone: 'Cta. San Antonio · Tramo Alto', expectedFiles: ['26.jpg'], x: 0.54, y: 0.70, note: 'Subida por Cuesta San Antonio hasta el nº 7 (imagen 26.jpg).' },
+        { id: 25, code: 'P25', name: 'Calle Nueva nº 9', zone: 'C/ Nueva · Tramo Sur', expectedFiles: ['27.jpg'], x: 0.49, y: 0.88, note: 'Calle Nueva nº 9 (imagen 27.jpg).' },
+        { id: 26, code: 'P26', name: 'Calle Nueva nº 1', zone: 'C/ Nueva · Vuelta hacia Fuente Verde', expectedFiles: ['28.jpg'], x: 0.41, y: 0.75, note: 'Vuelta en la misma Calle Nueva hacia el nº 1 (imagen 28.jpg).' },
+        { id: 27, code: 'P27', name: 'Calle los Parrales (enfrente Fuente Verde)', zone: 'C/ los Parrales · Fuente Verde', expectedFiles: ['29.jpg'], x: 0.41, y: 0.64, note: 'Bajada a Calle los Parrales, enfrente de Fuente Verde (imagen 29.jpg).' },
+        { id: 28, code: 'P28', name: 'Plaza Abadías nº 8 (Final de Ruta)', zone: 'Plaza Abadías · Cierre de Ruta', expectedFiles: ['30.jpg'], x: 0.34, y: 0.56, note: 'Regreso final a Plaza Abadías nº 8 (imagen 30.jpg).' }
       ];
 
       const SEGMENT_STREET_PATHS = {
@@ -570,20 +574,30 @@
         13: [{ x: 0.61, y: 0.25 }, { x: 0.56, y: 0.47 }, { x: 0.56, y: 0.51 }],
         14: [{ x: 0.56, y: 0.51 }, { x: 0.56, y: 0.56 }],
         15: [{ x: 0.56, y: 0.56 }, { x: 0.55, y: 0.49 }, { x: 0.51, y: 0.52 }],
-        16: [{ x: 0.51, y: 0.52 }, { x: 0.56, y: 0.48 }, { x: 0.67, y: 0.60 }, { x: 0.85, y: 0.63 }, { x: 0.86, y: 0.49 }, { x: 0.94, y: 0.27 }],
-        17: [{ x: 0.94, y: 0.27 }, { x: 0.86, y: 0.49 }, { x: 0.85, y: 0.63 }, { x: 0.81, y: 0.62 }],
-        18: [{ x: 0.81, y: 0.62 }, { x: 0.71, y: 0.60 }],
-        19: [{ x: 0.71, y: 0.60 }, { x: 0.67, y: 0.60 }, { x: 0.62, y: 0.54 }],
-        20: [{ x: 0.62, y: 0.54 }, { x: 0.67, y: 0.60 }, { x: 0.60, y: 0.66 }],
-        21: [{ x: 0.60, y: 0.66 }, { x: 0.54, y: 0.71 }, { x: 0.56, y: 0.58 }],
-        22: [{ x: 0.56, y: 0.58 }, { x: 0.54, y: 0.70 }],
-        23: [{ x: 0.54, y: 0.70 }, { x: 0.50, y: 0.90 }, { x: 0.49, y: 0.88 }],
-        24: [
+        16: [
+          { x: 0.51, y: 0.52, label: 'C/ los Parrales nº 2' },
+          { x: 0.56, y: 0.48, label: 'Enlace hacia C/ el Vallado' },
+          { x: 0.68, y: 0.45, label: 'Subida por C/ el Vallado' },
+          { x: 0.78, y: 0.44, label: 'C/ el Vallado (40.410504, -1.191173)' }
+        ],
+        17: [
+          { x: 0.78, y: 0.44, label: 'C/ el Vallado' },
+          { x: 0.86, y: 0.49, label: 'Enlace hacia C/ Clavel' },
+          { x: 0.94, y: 0.27, label: 'C/ Clavel nº 8' }
+        ],
+        18: [{ x: 0.94, y: 0.27 }, { x: 0.86, y: 0.49 }, { x: 0.85, y: 0.63 }, { x: 0.81, y: 0.62 }],
+        19: [{ x: 0.81, y: 0.62 }, { x: 0.71, y: 0.60 }],
+        20: [{ x: 0.71, y: 0.60 }, { x: 0.67, y: 0.60 }, { x: 0.62, y: 0.54 }],
+        21: [{ x: 0.62, y: 0.54 }, { x: 0.67, y: 0.60 }, { x: 0.60, y: 0.66 }],
+        22: [{ x: 0.60, y: 0.66 }, { x: 0.54, y: 0.71 }, { x: 0.56, y: 0.58 }],
+        23: [{ x: 0.56, y: 0.58 }, { x: 0.54, y: 0.70 }],
+        24: [{ x: 0.54, y: 0.70 }, { x: 0.50, y: 0.90 }, { x: 0.49, y: 0.88 }],
+        25: [
           { x: 0.49, y: 0.88, label: 'C/ Nueva nº 9' },
           { x: 0.41, y: 0.75, label: 'Vuelta por C/ Nueva al nº 1' }
         ],
-        25: [{ x: 0.41, y: 0.75 }, { x: 0.39, y: 0.66 }, { x: 0.41, y: 0.64 }],
-        26: [{ x: 0.41, y: 0.64 }, { x: 0.39, y: 0.66 }, { x: 0.34, y: 0.56 }]
+        26: [{ x: 0.41, y: 0.75 }, { x: 0.39, y: 0.66 }, { x: 0.41, y: 0.64 }],
+        27: [{ x: 0.41, y: 0.64 }, { x: 0.39, y: 0.66 }, { x: 0.34, y: 0.56 }]
       };
 
       const DETOUR_10_TO_12_WAYPOINTS = [
@@ -610,6 +624,7 @@
         { pts: [{ x: 0.56, y: 0.50 }, { x: 0.56, y: 0.61 }, { x: 0.54, y: 0.71 }, { x: 0.50, y: 0.82 }, { x: 0.54, y: 0.96 }], width: 8.5, main: true },
         { pts: [{ x: 0.41, y: 0.75 }, { x: 0.45, y: 0.84 }, { x: 0.50, y: 0.91 }, { x: 0.56, y: 0.99 }], width: 8, main: true },
         { pts: [{ x: 0.44, y: 0.81 }, { x: 0.50, y: 0.82 }], width: 6.5, main: false },
+        { pts: [{ x: 0.56, y: 0.47 }, { x: 0.68, y: 0.45 }, { x: 0.78, y: 0.44 }, { x: 0.86, y: 0.49 }], width: 7.5, main: false },
         { pts: [{ x: 0.56, y: 0.47 }, { x: 0.67, y: 0.60 }, { x: 0.85, y: 0.63 }, { x: 0.99, y: 0.65 }], width: 8.5, main: true },
         { pts: [{ x: 0.67, y: 0.60 }, { x: 0.60, y: 0.66 }, { x: 0.54, y: 0.71 }], width: 7, main: false },
         { pts: [{ x: 0.65, y: 0.62 }, { x: 0.76, y: 0.77 }], width: 6.5, main: false },
@@ -657,6 +672,7 @@
         { text: 'C. los Parrales', x: 0.47, y: 0.56, angle: -0.62, bold: false },
         { text: 'C. Mesón', x: 0.49, y: 0.29, angle: -0.82, bold: false },
         { text: 'C. Terrero', x: 0.67, y: 0.16, angle: -0.92, bold: false },
+        { text: 'C. el Vallado', x: 0.73, y: 0.43, angle: -0.06, bold: false },
         { text: 'Cta. San Antonio', x: 0.54, y: 0.71, angle: -1.18, bold: false },
         { text: 'C. la Cuesta', x: 0.76, y: 0.61, angle: 0.14, bold: false },
         { text: 'Tr.ª la Cuesta', x: 0.61, y: 0.65, angle: -0.68, bold: false },
@@ -718,6 +734,7 @@
       const openMultiLargePreviewBtn = document.getElementById('openMultiLargePreviewBtn');
 
       const timelineSlider = document.getElementById('timelineSlider');
+      timelineSlider.max = String(ROUTE_STOPS.length - 1);
       const timelinePercent = document.getElementById('timelinePercent');
       const prevStopBtn = document.getElementById('prevStopBtn');
       const playPauseBtn = document.getElementById('playPauseBtn');
@@ -736,6 +753,7 @@
       const stopsListContainer = document.getElementById('stopsListContainer');
       const uploadedCountBadge = document.getElementById('uploadedCountBadge');
       const filterAllBtn = document.getElementById('filterAllBtn');
+      filterAllBtn.textContent = `Todas (${ROUTE_STOPS.length})`;
       const filterMissingBtn = document.getElementById('filterMissingBtn');
       const exportManifestBtn = document.getElementById('exportManifestBtn');
 
@@ -1105,7 +1123,7 @@
           const filesBadge = `<span class="ml-1.5 font-mono text-[9.5px] px-1.5 py-0.5 rounded bg-zinc-900/10 dark:bg-white/10 text-zinc-700 dark:text-zinc-300 font-semibold">${escapeHtml(stop.expectedFiles.join(', '))}</span>`;
           const multiTag = maxSlots > 1
             ? `<span class="ml-1 font-mono text-[9.5px] px-1.5 py-0.5 rounded bg-[#D9822B]/20 text-[#9A5512] dark:text-amber-300 font-bold">${maxSlots} FOTOS · 6s</span>`
-            : (stop.id === 10 || stop.id === 12 || stop.id === 25)
+            : (stop.id === 10 || stop.id === 12 || stop.id === 26)
               ? `<span class="ml-1 font-mono text-[9.5px] px-1.5 py-0.5 rounded bg-[#C84B31]/15 text-[#C84B31] dark:text-amber-300 font-bold">VUELTA</span>`
               : '';
           info.innerHTML = `
@@ -2296,7 +2314,7 @@
       exportManifestBtn.addEventListener('click', () => {
         const lines = [
           'RUTA DE LOS ARBOLICOS CAUDÉ — ASOCIACIÓN DE VECINOS DE CAUDÉ (TERUEL, ARAGÓN)',
-          `28 Paradas (0.jpg a 30.jpg) | Presentaciones múltiples: 6.0s/foto | Velocidad: ${state.speed}x`,
+          `${ROUTE_STOPS.length} Paradas (0.jpg a 30.jpg) | Presentaciones múltiples: 6.0s/foto | Velocidad: ${state.speed}x`,
           '------------------------------------------------------------',
           ...ROUTE_STOPS.map((s) => {
             if (getStopMaxSlots(s.id) > 1) {
@@ -2318,7 +2336,7 @@
         const text = lines.join('\n');
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text)
-            .then(() => showToast('Guion de las 28 paradas copiado al portapapeles.'))
+            .then(() => showToast(`Guion de las ${ROUTE_STOPS.length} paradas copiado al portapapeles.`))
             .catch(() => fallbackCopy(text));
         } else {
           fallbackCopy(text);
@@ -2334,7 +2352,7 @@
         ta.select();
         try {
           document.execCommand('copy');
-          showToast('Guion de las 28 paradas copiado al portapapeles.');
+          showToast(`Guion de las ${ROUTE_STOPS.length} paradas copiado al portapapeles.`);
         } catch (err) {
           showToast('No se pudo copiar el guion automáticamente.');
         }
