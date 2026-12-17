@@ -121,16 +121,40 @@
       header > div > div:last-child button { min-width: 0; justify-content: center; padding: 0.65rem 0.45rem; font-size: 0.68rem; }
       main { padding-left: 0.65rem !important; padding-right: 0.65rem !important; padding-top: 0.75rem !important; }
       #canvasContainer { height: clamp(300px, 86vw, 440px); min-height: 300px; }
-      #canvasContainer + div { padding: 0.75rem; }
-      #activeStopThumbBox { width: 6.5rem; height: 6.5rem; }
+      /* La vista previa pasa debajo del mapa y ocupa todo el ancho en móvil. */
+      #canvasContainer + div {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.85rem;
+        padding: 0.85rem;
+      }
+      #canvasContainer + div > div:first-child {
+        width: 100%;
+        min-width: 0;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      #activeStopThumbBox {
+        width: clamp(5.5rem, 22vw, 7rem);
+        height: clamp(5.5rem, 22vw, 7rem);
+      }
       #activeStopThumbBox img { object-position: center; }
-      #slotStopCaption { max-width: 100%; }
+      #activeStopMultiBox { max-width: 100%; flex-wrap: wrap; }
+      #slotStopCaption { max-width: 100%; white-space: normal; }
       #singleSlotActions button, #multiSlotActions button { padding: 0.5rem 0.65rem; font-size: 0.68rem; }
       #activeStopMultiBox > div { width: 4.5rem; height: 4.5rem; }
       .stop-photo-thumb { width: 1.5rem; height: 1.5rem; border-radius: 0.3rem; }
       #lightboxThumbsBar button { width: 2.75rem; height: 2rem; }
       #activeStopMultiBox img { width: 100%; height: 100%; object-fit: cover; }
-      #singleSlotActions, #multiSlotActions { width: 100%; justify-content: flex-end; }
+      #singleSlotActions, #multiSlotActions {
+        width: 100%;
+        justify-content: flex-end;
+        padding-top: 0.15rem;
+      }
+      #singleSlotActions button, #multiSlotActions button { min-height: 2.5rem; }
+      #canvasContainer { overflow: hidden; }
+      #hudDetourBadge { overflow-wrap: anywhere; }
       #stopsListContainer { max-height: 52dvh; min-width: 0; }
       #photoLightboxModal { padding: 0.45rem; }
       #photoLightboxModal > div { border-radius: 1rem; max-height: 96dvh; }
@@ -207,7 +231,7 @@
   </header>
 
   <!-- Música ambiental: coloca musica.mpeg en la raíz del repositorio -->
-  <audio id="backgroundMusic" loop preload="auto" muted>
+  <audio id="backgroundMusic" autoplay loop preload="auto" muted>
     <source src="musica.mpeg" type="audio/mpeg" />
   </audio>
 
@@ -312,7 +336,7 @@
 
         <!-- Responsive Interactive Canvas Container -->
         <div id="canvasContainer" class="w-full aspect-[16/10] lg:aspect-[16/9] min-h-[360px] sm:min-h-[480px] lg:min-h-[560px] relative select-none">
-          <canvas id="routeCanvas" class="block w-full h-full cursor-pointer"></canvas>
+          <canvas id="routeCanvas" class="block w-full h-full cursor-pointer" role="img" aria-label="Mapa interactivo del recorrido de los Arbolicos de Caudé, con 29 paradas"></canvas>
         </div>
 
         <!-- Bottom Active Stop Preview Bar (read-only) -->
@@ -1858,6 +1882,7 @@
 
         ctx.save();
         ctx.translate(x, y);
+        ctx.scale(1.18, 1.18); // Mañico ligeramente más grande, manteniendo el punto de apoyo.
 
         ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
         ctx.beginPath();
@@ -2063,13 +2088,18 @@
       }
 
       function updateMusicButton() {
-        const musicIsPlaying = !backgroundMusic.paused && !backgroundMusic.muted;
-        musicToggleLabel.textContent = musicIsPlaying ? 'Quitar música' : 'Activar música';
+        const isPlaying = !backgroundMusic.paused;
+        const musicIsPlaying = isPlaying && !backgroundMusic.muted;
+        musicToggleLabel.textContent = musicIsPlaying
+          ? 'Quitar música'
+          : isPlaying
+            ? 'Activar sonido'
+            : 'Activar música';
         musicToggleIcon.textContent = musicIsPlaying ? '♫' : '♪';
         musicToggleBtn.setAttribute('aria-pressed', musicIsPlaying ? 'true' : 'false');
         musicToggleBtn.title = musicIsPlaying
           ? 'Apaga la música ambiental'
-          : 'Activa la música ambiental';
+          : 'Activa el sonido de la música ambiental';
       }
 
       async function startBackgroundMusic() {
