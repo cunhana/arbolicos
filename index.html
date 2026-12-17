@@ -2,7 +2,10 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F4EE" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="Recorrido interactivo de los Arbolicos de Caudé, Teruel. Explora sus 28 paradas y fotografías." />
   <title>Ruta de los Arbolicos Caudé — Asociación de Vecinos Caudé 2026</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -75,6 +78,87 @@
       #canvasContainer { min-height: 300px; }
       #stopsListContainer { min-width: 0; }
     }
+
+
+    /* ===== Diseño adaptable: móvil, tablet, portátil y escritorio ===== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { min-height: 100svh; min-height: 100dvh; }
+    button, input, select { font: inherit; }
+    button { touch-action: manipulation; }
+    img, canvas, video { max-width: 100%; }
+    :focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+    #canvasContainer { width: 100%; height: clamp(300px, 58vw, 680px); min-height: 300px; aspect-ratio: auto; }
+    #routeCanvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
+    #stopsListContainer { overscroll-behavior: contain; scrollbar-gutter: stable; }
+    #photoLightboxModal { padding-top: max(0.75rem, env(safe-area-inset-top)); padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+    #photoLightboxModal > div { width: min(100%, 64rem); max-height: calc(100dvh - 1.5rem); }
+    #lightboxImage { max-width: 100%; max-height: min(68vh, 68dvh); }
+    #toastBanner { right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); }
+    header { padding-top: env(safe-area-inset-top); }
+    .thin-scroll { scrollbar-width: thin; }
+
+    @media (min-width: 1440px) {
+      #canvasContainer { height: min(62vw, 760px); }
+      #stopsListContainer { max-height: 620px; }
+    }
+    @media (min-width: 1024px) and (max-width: 1439px) {
+      #canvasContainer { height: clamp(500px, 48vw, 650px); }
+    }
+    @media (min-width: 641px) and (max-width: 1023px) {
+      header > div { align-items: flex-start; }
+      #canvasContainer { height: clamp(390px, 62vw, 560px); }
+      #stopsListContainer { max-height: 460px; }
+      #activeStopThumbBox { width: 6rem; height: 6rem; }
+      #photoLightboxModal > div { max-height: 94dvh; }
+    }
+    @media (max-width: 640px) {
+      body { font-size: 14px; }
+      header { position: relative; }
+      header > div { padding-left: 0.75rem; padding-right: 0.75rem; gap: 0.65rem; }
+      header > div > div:first-child { width: 100%; }
+      header > div > div:last-child { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      header > div > div:last-child button { min-width: 0; justify-content: center; padding: 0.65rem 0.45rem; font-size: 0.68rem; }
+      #recordBtn { grid-column: 1 / -1; }
+      main { padding-left: 0.65rem !important; padding-right: 0.65rem !important; padding-top: 0.75rem !important; }
+      #canvasContainer { height: clamp(300px, 86vw, 440px); min-height: 300px; }
+      #canvasContainer + div { padding: 0.75rem; }
+      #activeStopThumbBox { width: 5rem; height: 5rem; }
+      #activeStopMultiBox > div { width: 3.25rem; height: 3.25rem; }
+      #activeStopMultiBox img { width: 100%; height: 100%; object-fit: cover; }
+      #singleSlotActions, #multiSlotActions { width: 100%; justify-content: flex-end; }
+      #stopsListContainer { max-height: 52dvh; min-width: 0; }
+      #photoLightboxModal { padding: 0.45rem; }
+      #photoLightboxModal > div { border-radius: 1rem; max-height: 96dvh; }
+      #lightboxImage { max-height: 58dvh; }
+      #lightboxThumbsBar { max-width: 100%; overflow-x: auto; }
+      #lightboxZoneNote { display: none; }
+      #hudDetourBadge { max-width: min(58vw, 250px); font-size: 9px; }
+      #hudStopTitle { max-width: 58vw; font-size: 0.85rem; }
+      #hudPauseCountdown { font-size: 9px; }
+      #timelineSlider, #speedSlider, #pauseSlider { min-height: 28px; }
+      #toastBanner { left: 0.75rem; right: 0.75rem; bottom: max(0.75rem, env(safe-area-inset-bottom)); max-width: none; }
+    }
+    @media (max-width: 380px) {
+      #hudStopCounter { font-size: 10px; }
+      #hudPhaseBadge { font-size: 9px; }
+      #cameraModeBtn { padding: 0.35rem 0.45rem; font-size: 9px; }
+      #activeStopThumbBox { width: 4.5rem; height: 4.5rem; }
+      #activeStopMultiBox { gap: 0.2rem; }
+      #activeStopMultiBox > div { width: 2.8rem; height: 2.8rem; }
+      #playPauseBtn { padding-left: 0.7rem; padding-right: 0.7rem; }
+      #restartBtn { padding-left: 0.55rem; padding-right: 0.55rem; }
+    }
+    @media (orientation: landscape) and (max-height: 560px) {
+      #canvasContainer { height: min(72vh, 460px); min-height: 250px; }
+      #photoLightboxModal > div { max-height: 94dvh; }
+      #lightboxImage { max-height: 52dvh; }
+      header { position: relative; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-[#C84B31] selection:text-white">
@@ -1231,16 +1315,29 @@
 
       let canvasW = 800;
       let canvasH = 550;
+      let lastCanvasWidth = 0;
+      let lastCanvasHeight = 0;
       function resizeCanvas() {
         const rect = canvasContainer.getBoundingClientRect();
+        const width = Math.max(320, Math.round(rect.width));
+        const height = Math.max(240, Math.round(rect.height));
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvasW = Math.max(320, Math.floor(rect.width));
-        canvasH = Math.max(240, Math.floor(rect.height));
-        canvas.width = canvasW * dpr;
-        canvas.height = canvasH * dpr;
+        if (width === lastCanvasWidth && height === lastCanvasHeight &&
+            canvas.width === Math.round(width * dpr) && canvas.height === Math.round(height * dpr)) return;
+        lastCanvasWidth = width;
+        lastCanvasHeight = height;
+        canvasW = width;
+        canvasH = height;
+        canvas.width = Math.round(canvasW * dpr);
+        canvas.height = Math.round(canvasH * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
-      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('resize', resizeCanvas, { passive: true });
+      window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 180), { passive: true });
+      if ('ResizeObserver' in window) {
+        const canvasResizeObserver = new ResizeObserver(() => resizeCanvas());
+        canvasResizeObserver.observe(canvasContainer);
+      }
 
       function updateCamera(dt) {
         const targetX = state.followCamera ? state.walkerX : 0.50;
