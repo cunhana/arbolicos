@@ -73,8 +73,8 @@
     }
 
     @media (max-width: 480px) {
-      #activeStopThumbBox { width: 4rem; height: 4rem; }
-      #activeStopMultiBox > div { width: 2.75rem; height: 2.75rem; }
+      #activeStopThumbBox { width: 5.5rem; height: 5.5rem; }
+      #activeStopMultiBox > div { width: 4rem; height: 4rem; }
       #canvasContainer { min-height: 300px; }
       #stopsListContainer { min-width: 0; }
     }
@@ -122,11 +122,11 @@
       main { padding-left: 0.65rem !important; padding-right: 0.65rem !important; padding-top: 0.75rem !important; }
       #canvasContainer { height: clamp(300px, 86vw, 440px); min-height: 300px; }
       #canvasContainer + div { padding: 0.75rem; }
-      #activeStopThumbBox { width: 2.75rem; height: 2.75rem; }
+      #activeStopThumbBox { width: 6.5rem; height: 6.5rem; }
       #activeStopThumbBox img { object-position: center; }
-      #slotStopCaption { max-width: 42vw; }
+      #slotStopCaption { max-width: 100%; }
       #singleSlotActions button, #multiSlotActions button { padding: 0.5rem 0.65rem; font-size: 0.68rem; }
-      #activeStopMultiBox > div { width: 2.5rem; height: 2.5rem; }
+      #activeStopMultiBox > div { width: 4.5rem; height: 4.5rem; }
       .stop-photo-thumb { width: 1.5rem; height: 1.5rem; border-radius: 0.3rem; }
       #lightboxThumbsBar button { width: 2.75rem; height: 2rem; }
       #activeStopMultiBox img { width: 100%; height: 100%; object-fit: cover; }
@@ -147,9 +147,9 @@
       #hudStopCounter { font-size: 10px; }
       #hudPhaseBadge { font-size: 9px; }
       #cameraModeBtn { padding: 0.35rem 0.45rem; font-size: 9px; }
-      #activeStopThumbBox { width: 2.25rem; height: 2.25rem; border-radius: 0.5rem; }
-      #activeStopMultiBox { gap: 0.2rem; }
-      #activeStopMultiBox > div { width: 2.2rem; height: 2.2rem; border-radius: 0.55rem; }
+      #activeStopThumbBox { width: 5.5rem; height: 5.5rem; border-radius: 0.75rem; }
+      #activeStopMultiBox { gap: 0.3rem; }
+      #activeStopMultiBox > div { width: 4rem; height: 4rem; border-radius: 0.65rem; }
       .stop-photo-thumb { width: 1.25rem; height: 1.25rem; border-radius: 0.25rem; font-size: 7px; }
       #lightboxThumbsBar button { width: 2.4rem; height: 1.8rem; }
       #playPauseBtn { padding-left: 0.7rem; padding-right: 0.7rem; }
@@ -319,7 +319,7 @@
         <div class="border-t border-zinc-900/10 dark:border-zinc-100/10 bg-[#F7F4EE]/95 dark:bg-zinc-900/95 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             <!-- Single-photo thumbnail box -->
-            <div id="activeStopThumbBox" class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl border border-dashed border-zinc-400 dark:border-zinc-600 bg-white/70 dark:bg-zinc-800/70 flex items-center justify-center overflow-hidden shrink-0">
+            <div id="activeStopThumbBox" class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl border border-dashed border-zinc-400 dark:border-zinc-600 bg-white/70 dark:bg-zinc-800/70 flex items-center justify-center overflow-hidden shrink-0 cursor-pointer">
               <img id="activeStopThumbImg" src="" alt="Vista previa parada" class="hidden w-full h-full object-cover" />
               <span id="activeStopThumbPlaceholder" class="font-mono text-[10px] text-zinc-500 text-center leading-tight px-1">0.jpg</span>
             </div>
@@ -1212,7 +1212,8 @@
     ? 'ring-2 ring-[#C84B31] border-[#C84B31]'
     : item
       ? 'border-[#2F5D50]'
-      : 'border-dashed border-zinc-400 dark:border-zinc-600'
+      : 'border-dashed border-zinc-400 dark:border-zinc-600',
+  item ? 'cursor-pointer' : ''
 ].join(' ');
 
             if (item) {
@@ -1223,6 +1224,9 @@
               img.decoding = 'async';
               img.src = item.url;
               box.appendChild(img);
+              box.addEventListener('click', () => {
+                openStopLightbox(stop.id, i);
+              });
             } else {
               const sp = document.createElement('span');
               sp.className = 'font-mono text-[9.5px] font-bold text-zinc-400 text-center leading-tight';
@@ -1587,19 +1591,23 @@
 
         const currentStop = ROUTE_STOPS[state.currentStopIndex];
         state.activeSlideRects = [];
-        const maxSlotsInset = getStopMaxSlots(currentStop.id);
-        if (maxSlotsInset > 1) {
-          const multiSlots = Array.isArray(state.images[currentStop.id]) ? state.images[currentStop.id] : Array(maxSlotsInset).fill(null);
-          const hasAnyMulti = multiSlots.some(Boolean);
-          if (hasAnyMulti || state.showEditMarkers) {
-            drawCanvasSlideshowInset(ctx, multiSlots, currentStop, isDark);
-          }
-        } else {
-          const singleImgData = state.images[currentStop.id];
-          if (singleImgData && !Array.isArray(singleImgData)) {
-            drawCanvasSingleInset(ctx, singleImgData, currentStop, isDark);
-          } else if (state.showEditMarkers && state.phase === 'PAUSED') {
-            drawCanvasPlaceholderInset(ctx, currentStop, isDark);
+        const isSmallScreen = window.innerWidth <= 640;
+
+        if (!isSmallScreen) {
+          const maxSlotsInset = getStopMaxSlots(currentStop.id);
+          if (maxSlotsInset > 1) {
+            const multiSlots = Array.isArray(state.images[currentStop.id]) ? state.images[currentStop.id] : Array(maxSlotsInset).fill(null);
+            const hasAnyMulti = multiSlots.some(Boolean);
+            if (hasAnyMulti || state.showEditMarkers) {
+              drawCanvasSlideshowInset(ctx, multiSlots, currentStop, isDark);
+            }
+          } else {
+            const singleImgData = state.images[currentStop.id];
+            if (singleImgData && !Array.isArray(singleImgData)) {
+              drawCanvasSingleInset(ctx, singleImgData, currentStop, isDark);
+            } else if (state.showEditMarkers && state.phase === 'PAUSED') {
+              drawCanvasPlaceholderInset(ctx, currentStop, isDark);
+            }
           }
         }
 
@@ -2171,6 +2179,13 @@
       openLargePreviewBtn.addEventListener('click', () => {
         const stop = ROUTE_STOPS[state.currentStopIndex];
         openStopLightbox(stop.id, 0);
+      });
+
+      activeStopThumbBox.addEventListener('click', () => {
+        const stop = ROUTE_STOPS[state.currentStopIndex];
+        if (stopHasAnyImage(stop.id)) {
+          openStopLightbox(stop.id, 0);
+        }
       });
 
       openMultiLargePreviewBtn.addEventListener('click', () => {
