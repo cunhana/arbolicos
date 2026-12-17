@@ -119,16 +119,15 @@
       header > div > div:first-child { width: 100%; }
       header > div > div:last-child { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
       header > div > div:last-child button { min-width: 0; justify-content: center; padding: 0.65rem 0.45rem; font-size: 0.68rem; }
-      #recordBtn { grid-column: 1 / -1; }
       main { padding-left: 0.65rem !important; padding-right: 0.65rem !important; padding-top: 0.75rem !important; }
       #canvasContainer { height: clamp(300px, 86vw, 440px); min-height: 300px; }
       #canvasContainer + div { padding: 0.75rem; }
-      #activeStopThumbBox { width: 3.75rem; height: 3.75rem; }
+      #activeStopThumbBox { width: 2.75rem; height: 2.75rem; }
       #activeStopThumbBox img { object-position: center; }
       #slotStopCaption { max-width: 42vw; }
       #singleSlotActions button, #multiSlotActions button { padding: 0.5rem 0.65rem; font-size: 0.68rem; }
       #activeStopMultiBox > div { width: 2.5rem; height: 2.5rem; }
-      .stop-photo-thumb { width: 2.5rem; height: 2.5rem; border-radius: 0.55rem; }
+      .stop-photo-thumb { width: 1.5rem; height: 1.5rem; border-radius: 0.3rem; }
       #lightboxThumbsBar button { width: 2.75rem; height: 2rem; }
       #activeStopMultiBox img { width: 100%; height: 100%; object-fit: cover; }
       #singleSlotActions, #multiSlotActions { width: 100%; justify-content: flex-end; }
@@ -148,10 +147,10 @@
       #hudStopCounter { font-size: 10px; }
       #hudPhaseBadge { font-size: 9px; }
       #cameraModeBtn { padding: 0.35rem 0.45rem; font-size: 9px; }
-      #activeStopThumbBox { width: 3.25rem; height: 3.25rem; border-radius: 0.75rem; }
+      #activeStopThumbBox { width: 2.25rem; height: 2.25rem; border-radius: 0.5rem; }
       #activeStopMultiBox { gap: 0.2rem; }
       #activeStopMultiBox > div { width: 2.2rem; height: 2.2rem; border-radius: 0.55rem; }
-      .stop-photo-thumb { width: 2.15rem; height: 2.15rem; border-radius: 0.45rem; }
+      .stop-photo-thumb { width: 1.25rem; height: 1.25rem; border-radius: 0.25rem; font-size: 7px; }
       #lightboxThumbsBar button { width: 2.4rem; height: 1.8rem; }
       #playPauseBtn { padding-left: 0.7rem; padding-right: 0.7rem; }
       #restartBtn { padding-left: 0.55rem; padding-right: 0.55rem; }
@@ -196,13 +195,6 @@
 
       <!-- Right Header Actions -->
       <div class="flex items-center gap-2 flex-wrap">
-        <button id="toggleMarkerBtn" type="button"
-          class="px-3 py-2 rounded-xl text-xs font-semibold border border-zinc-900/15 dark:border-zinc-100/15 bg-white/80 dark:bg-zinc-900/80 hover:bg-white dark:hover:bg-zinc-800 transition flex items-center gap-1.5 shadow-xs"
-          title="Muestra u oculta las marcas visuales en el mapa">
-          <span class="w-2 h-2 rounded-full bg-[#D9822B]"></span>
-          <span>Marcas Edición: <strong id="markerStatusText">ON</strong></span>
-        </button>
-
         <button id="musicToggleBtn" type="button" aria-pressed="false"
           class="px-3 py-2 rounded-xl text-xs font-semibold border border-[#2F5D50]/35 bg-[#2F5D50]/10 text-[#2F5D50] dark:text-emerald-300 hover:bg-[#2F5D50]/20 transition flex items-center gap-1.5 shadow-xs"
           title="Apaga o vuelve a activar la música ambiental del recorrido">
@@ -210,12 +202,6 @@
           <span id="musicToggleLabel">Activar música</span>
         </button>
 
-        <button id="recordBtn" type="button"
-          class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:opacity-90 transition flex items-center gap-2 shadow-sm"
-          title="Graba el recorrido animado del lienzo como archivo de vídeo WebM">
-          <span id="recordDot" class="w-2.5 h-2.5 rounded-full bg-[#C84B31]"></span>
-          <span id="recordBtnLabel">Grabar Vídeo (.webm)</span>
-        </button>
       </div>
     </div>
   </header>
@@ -689,7 +675,7 @@
         speed: 0.5,
         isPlaying: true,
         followCamera: true,
-        showEditMarkers: true,
+        showEditMarkers: false,
         filterMode: 'ALL',
         images: {},
         manualSlideIndex: null,
@@ -706,9 +692,6 @@
         camCenterX: ROUTE_STOPS[0].x,
         camCenterY: ROUTE_STOPS[0].y,
         camZoom: 1.5,
-        mediaRecorder: null,
-        recordedChunks: [],
-        isRecording: false
       };
 
       const canvas = document.getElementById('routeCanvas');
@@ -756,17 +739,12 @@
       const filterMissingBtn = document.getElementById('filterMissingBtn');
       const exportManifestBtn = document.getElementById('exportManifestBtn');
 
-      const toggleMarkerBtn = document.getElementById('toggleMarkerBtn');
-      const markerStatusText = document.getElementById('markerStatusText');
       const backgroundMusic = document.getElementById('backgroundMusic');
       const musicToggleBtn = document.getElementById('musicToggleBtn');
       const musicToggleLabel = document.getElementById('musicToggleLabel');
       const musicToggleIcon = document.getElementById('musicToggleIcon');
       backgroundMusic.volume = 0.25;
 
-      const recordBtn = document.getElementById('recordBtn');
-      const recordBtnLabel = document.getElementById('recordBtnLabel');
-      const recordDot = document.getElementById('recordDot');
       const toastBanner = document.getElementById('toastBanner');
 
       const photoLightboxModal = document.getElementById('photoLightboxModal');
@@ -1152,7 +1130,7 @@
               ? `Ver ${imgData.name} ampliada`
               : `${expectedName} no disponible`;
             thumbBox.className = [
-  'stop-photo-thumb relative w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center overflow-hidden border transition text-[10px] font-mono font-bold',
+  'stop-photo-thumb relative w-6 h-6 sm:w-7 sm:h-7 rounded-md flex items-center justify-center overflow-hidden border transition text-[8px] font-mono font-bold',
   imgData
     ? 'border-[#2F5D50] bg-emerald-500/10 cursor-pointer hover:scale-105'
     : 'border-dashed border-zinc-400/70 dark:border-zinc-600 text-zinc-400 dark:text-zinc-500'
@@ -2263,11 +2241,6 @@
         cameraModeLabel.textContent = state.followCamera ? 'SEGUIMIENTO' : 'PUEBLO COMPLETO';
       });
 
-      toggleMarkerBtn.addEventListener('click', () => {
-        state.showEditMarkers = !state.showEditMarkers;
-        markerStatusText.textContent = state.showEditMarkers ? 'ON' : 'OFF';
-      });
-
       canvas.addEventListener('click', (e) => {
         const rect = canvas.getBoundingClientRect();
         const cx = e.clientX - rect.left;
@@ -2353,61 +2326,6 @@
         document.body.removeChild(ta);
       }
 
-      recordBtn.addEventListener('click', () => {
-        if (state.isRecording && state.mediaRecorder) {
-          state.mediaRecorder.stop();
-          return;
-        }
-
-        if (typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
-          showToast('Tu navegador no soporta grabación directa del lienzo.');
-          return;
-        }
-
-        try {
-          const stream = canvas.captureStream(30);
-          const mimeCandidates = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
-          const supportedMime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
-          state.recordedChunks = [];
-          state.mediaRecorder = supportedMime
-            ? new MediaRecorder(stream, { mimeType: supportedMime })
-            : new MediaRecorder(stream);
-
-          state.mediaRecorder.ondataavailable = (ev) => {
-            if (ev.data && ev.data.size > 0) {
-              state.recordedChunks.push(ev.data);
-            }
-          };
-
-          state.mediaRecorder.onstop = () => {
-            state.isRecording = false;
-            recordBtnLabel.textContent = 'Grabar Vídeo (.webm)';
-            recordDot.classList.remove('animate-ping');
-            const blob = new Blob(state.recordedChunks, { type: 'video/webm' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'ruta-de-los-arbolicos-caude.webm';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 5000);
-            showToast('Vídeo exportado como "ruta-de-los-arbolicos-caude.webm".');
-          };
-
-          state.mediaRecorder.start(250);
-          state.isRecording = true;
-          recordBtnLabel.textContent = 'Detener y Descargar';
-          recordDot.classList.add('animate-ping');
-          if (!state.isPlaying) {
-            state.isPlaying = true;
-            updatePlayPauseUI();
-          }
-          showToast('Grabando animación del recorrido... Pulsa "Detener y Descargar" al terminar.');
-        } catch (err) {
-          showToast('No se pudo iniciar la grabación del vídeo.');
-        }
-      });
 
       resizeCanvas();
       renderStopsList();
