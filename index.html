@@ -73,8 +73,8 @@
     }
 
     @media (max-width: 480px) {
-      #activeStopThumbBox { width: 5.5rem; height: 5.5rem; }
-      #activeStopMultiBox > div { width: 3.75rem; height: 3.75rem; }
+      #activeStopThumbBox { width: 4rem; height: 4rem; }
+      #activeStopMultiBox > div { width: 2.75rem; height: 2.75rem; }
       #canvasContainer { min-height: 300px; }
       #stopsListContainer { min-width: 0; }
     }
@@ -123,8 +123,13 @@
       main { padding-left: 0.65rem !important; padding-right: 0.65rem !important; padding-top: 0.75rem !important; }
       #canvasContainer { height: clamp(300px, 86vw, 440px); min-height: 300px; }
       #canvasContainer + div { padding: 0.75rem; }
-      #activeStopThumbBox { width: 5rem; height: 5rem; }
-      #activeStopMultiBox > div { width: 3.25rem; height: 3.25rem; }
+      #activeStopThumbBox { width: 3.75rem; height: 3.75rem; }
+      #activeStopThumbBox img { object-position: center; }
+      #slotStopCaption { max-width: 42vw; }
+      #singleSlotActions button, #multiSlotActions button { padding: 0.5rem 0.65rem; font-size: 0.68rem; }
+      #activeStopMultiBox > div { width: 2.5rem; height: 2.5rem; }
+      .stop-photo-thumb { width: 2.5rem; height: 2.5rem; border-radius: 0.55rem; }
+      #lightboxThumbsBar button { width: 2.75rem; height: 2rem; }
       #activeStopMultiBox img { width: 100%; height: 100%; object-fit: cover; }
       #singleSlotActions, #multiSlotActions { width: 100%; justify-content: flex-end; }
       #stopsListContainer { max-height: 52dvh; min-width: 0; }
@@ -143,9 +148,11 @@
       #hudStopCounter { font-size: 10px; }
       #hudPhaseBadge { font-size: 9px; }
       #cameraModeBtn { padding: 0.35rem 0.45rem; font-size: 9px; }
-      #activeStopThumbBox { width: 4.5rem; height: 4.5rem; }
+      #activeStopThumbBox { width: 3.25rem; height: 3.25rem; border-radius: 0.75rem; }
       #activeStopMultiBox { gap: 0.2rem; }
-      #activeStopMultiBox > div { width: 2.8rem; height: 2.8rem; }
+      #activeStopMultiBox > div { width: 2.2rem; height: 2.2rem; border-radius: 0.55rem; }
+      .stop-photo-thumb { width: 2.15rem; height: 2.15rem; border-radius: 0.45rem; }
+      #lightboxThumbsBar button { width: 2.4rem; height: 1.8rem; }
       #playPauseBtn { padding-left: 0.7rem; padding-right: 0.7rem; }
       #restartBtn { padding-left: 0.55rem; padding-right: 0.55rem; }
     }
@@ -1145,7 +1152,7 @@
               ? `Ver ${imgData.name} ampliada`
               : `${expectedName} no disponible`;
             thumbBox.className = [
-  'relative w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center overflow-hidden border transition text-[10px] font-mono font-bold',
+  'stop-photo-thumb relative w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center overflow-hidden border transition text-[10px] font-mono font-bold',
   imgData
     ? 'border-[#2F5D50] bg-emerald-500/10 cursor-pointer hover:scale-105'
     : 'border-dashed border-zinc-400/70 dark:border-zinc-600 text-zinc-400 dark:text-zinc-500'
